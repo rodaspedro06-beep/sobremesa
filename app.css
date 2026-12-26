@@ -1,0 +1,112 @@
+/* Sobremesa: un campo de color por juego, una sola tipografía de título y dorado solo para la acción principal */
+@font-face{font-family:Bagel;src:url(fonts/bagel.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Onest;src:url(fonts/onest.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--baya:#b3122c;--cobalto:#1c46b8;--teal:#00646d;--crema:#fff4e0;--tinta:#241317;--oro:#ffc22e;--oro2:#b87600;
+--bg:var(--baya);--hondo:#850b1f;--tono:#a5122a;--pt:env(safe-area-inset-top,0px);--pb:env(safe-area-inset-bottom,0px)}
+.duende{--bg:var(--cobalto);--hondo:#12308a;--tono:#1c46b8}
+.concurso{--bg:var(--teal);--hondo:#00454c;--tono:#a83a10}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--crema);font:500 17px/1.45 Onest,system-ui,sans-serif;touch-action:manipulation;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ol,ul{margin:0}img{display:block;max-width:100%}
+h1,.big{font-family:Bagel,Onest,sans-serif;font-weight:400;line-height:1.02;text-wrap:balance;overflow-wrap:break-word}
+h1{font-size:clamp(36px,10.5vw,50px)}.big{font-size:clamp(38px,12vw,58px)}
+h2{font-size:20px;line-height:1.25;font-weight:750}
+a{color:inherit}
+
+/* controles */
+button{font:700 17px/1.2 Onest,system-ui,sans-serif;color:var(--crema);background:var(--hondo);border:0;border-radius:14px;min-height:50px;padding:10px 14px;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--crema);color:var(--tinta)}
+.go{min-height:62px;border-radius:20px;background:var(--oro);color:var(--tinta);font:400 25px/1.05 Bagel,Onest,sans-serif;box-shadow:0 6px 0 var(--oro2);transition:transform .08s,box-shadow .08s}
+.go:active{transform:translateY(5px);box-shadow:0 1px 0 var(--oro2)}
+input{width:100%;height:50px;border:0;border-radius:14px;padding:0 14px;background:var(--crema);color:var(--tinta);font:700 17px Onest,system-ui,sans-serif}
+input:focus{outline:3px solid var(--oro);outline-offset:0}input::placeholder{color:#7b6660;opacity:1}
+
+/* portada */
+#portada{min-height:100dvh;display:grid;grid-template-rows:auto repeat(3,minmax(196px,1fr));background:var(--baya)}
+#portada header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(var(--pt) + 16px) 20px 6px}
+#portada header button{background:var(--crema);color:var(--tinta);min-height:44px;flex:none}
+.banda{position:relative;display:flex;align-items:center;text-decoration:none;background:var(--bg);padding:14px 20px;isolation:isolate}
+.banda div{width:52%;position:relative;z-index:1}
+.banda h2{font:400 clamp(29px,8.4vw,42px)/.98 Bagel,Onest,sans-serif;text-wrap:balance}
+.banda p{margin-top:8px;font-size:15px;line-height:1.35}
+.banda img{position:absolute;right:-3%;bottom:-2px;height:112%;width:58%;object-fit:contain;object-position:50% 100%;transition:transform .18s}
+.banda.concurso img{width:57%;right:-2%;height:106%;bottom:6px}
+.banda:last-child{padding-bottom:calc(14px + var(--pb))}
+.banda:active img{transform:scale(.96)}
+@media(min-width:820px){#portada{grid-template:auto 1fr/repeat(3,1fr)}#portada header{grid-column:1/-1;padding-inline:36px}.banda{flex-direction:column-reverse;justify-content:flex-start;align-items:flex-start;padding:0 36px 44px}.banda div{width:100%}.banda img,.banda.concurso img{position:static;width:100%;height:58vh}}
+
+/* marco de los juegos */
+.barra{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--pt) + 6px) 8px 0;max-width:600px;margin:auto}
+.barra button{background:none;width:48px;height:48px;padding:0;display:grid;place-items:center}
+.barra svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:600px;margin:auto;min-height:calc(100dvh - 54px - var(--pt));padding:4px 18px calc(20px + var(--pb));display:flex;flex-direction:column;gap:14px}
+.end{margin-top:auto}.c{text-align:center}
+.inicio{gap:22px;text-align:left}
+.inicio>.go{position:sticky;bottom:calc(16px + var(--pb));z-index:2;margin-top:auto}
+.inicio>.go::before{content:'';position:absolute;inset:-16px -18px calc(-22px - var(--pb));background:var(--bg);z-index:-2}.inicio>.go::after{content:'';position:absolute;inset:0;border-radius:20px;background:var(--oro);box-shadow:0 6px 0 var(--oro2);z-index:-1}
+.inicio>.go{isolation:isolate;background:none;box-shadow:none}.inicio>.go:disabled{opacity:1;color:#24131799}
+.heroe{width:auto;height:min(42vh,370px);margin:-14px auto -8px;object-fit:contain}
+.heroe.chico{height:min(27vh,230px);margin-block:-4px}
+.grupo{display:grid;gap:10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.nums{display:flex;gap:8px}.nums button{flex:1;padding:0;font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{flex:1 1 auto;font-size:16px;min-height:46px;padding:8px 12px}
+.mode{display:grid;gap:5px;text-align:left;align-content:start;padding:15px;border-radius:18px}.mode b{font:400 25px/1 Bagel,Onest,sans-serif}.mode span{font-weight:500;font-size:15px;line-height:1.35}
+.tm{display:flex;align-items:center;gap:9px}.tm i,.sc i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 3px var(--crema)}
+.tm img{width:34px;flex:none}
+.p{display:flex;background:var(--crema);border-radius:14px}.p:focus-within{outline:3px solid var(--oro)}.p input{background:none;outline:0!important;padding-right:0}.p button{background:none;color:#7b6660;width:44px;padding:0;flex:none}
+
+/* piezas de juego */
+.card{background:var(--crema);color:var(--tinta);border-radius:26px;padding:24px 18px;display:grid;gap:10px;align-content:center;justify-items:center;text-align:center;box-shadow:0 9px 0 var(--hondo)}
+.card.llena{flex:1;min-height:270px}
+.card .big{color:var(--tono)}.card small{font-size:16px;font-weight:700;color:var(--tono)}
+.card h2{font-size:clamp(22px,6.2vw,29px);text-wrap:balance}
+.card ul{list-style:none;padding:0;font-size:21px;font-weight:700;line-height:1.5}.card ul li:first-child{font-size:16px;font-weight:500}
+.card .heroe{height:210px}
+.mid{flex:1;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;font-size:19px}.top .big{font-size:42px;font-variant-numeric:tabular-nums}
+.t{height:14px;border-radius:9px;background:var(--hondo);overflow:hidden}.t i{display:block;height:100%;background:var(--oro);border-radius:9px}
+.op{display:grid;gap:9px}.op button{min-height:58px;text-align:left;font-size:19px;background:var(--crema);color:var(--tinta);border-radius:16px}.op button:disabled{opacity:1}
+.op .ok{background:#1f8a4e!important;color:#fff!important}.op .no{background:#c4242f;color:#fff}.op .hid{opacity:.22!important}
+.scs{display:flex;flex-wrap:wrap;gap:7px}.sc{flex:1 1 28%;display:flex;align-items:center;gap:8px;background:var(--hondo);border-radius:13px;padding:7px 10px;font-size:15px;line-height:1.2}.sc p{flex:1}.sc span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc b{font-size:18px}.sc.on{box-shadow:0 0 0 3px var(--oro)}
+.pts{display:flex;align-items:center;gap:11px;background:var(--hondo);border-radius:15px;padding:8px 15px 8px 10px}.pts img{width:32px}.pts span{flex:1;font-weight:700;overflow-wrap:anywhere}.pts b{font:400 28px/1 Bagel,Onest,sans-serif}.pts.on{box-shadow:0 0 0 3px var(--oro)}
+.lista{display:grid;gap:8px}
+.score{display:flex;justify-content:space-between;gap:10px;background:var(--hondo);border-radius:13px;padding:10px 14px}.score span{overflow-wrap:anywhere}
+.pasos{display:grid;gap:9px;padding:16px 18px 16px 38px;background:var(--hondo);border-radius:18px}
+.nota{background:var(--hondo);border-radius:15px;padding:12px 15px;font-size:16px}
+
+/* árbol con esferas */
+.arbol3d{position:relative;aspect-ratio:960/1120;height:min(44vh,390px);margin:-10px auto -6px;flex:none}
+.inicio .arbol3d{height:min(46vh,410px);margin-top:-22px}
+.arbol3d>img{width:100%;height:100%}.arbol3d i{position:absolute;width:8.6%;transform:translate(-50%,-24%)}
+.arbol3d i.nueva{animation:cuelga .55s cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes cuelga{from{transform:translate(-50%,-190%) scale(.5);opacity:0}}
+.ganadas{display:flex;justify-content:center;flex-wrap:wrap;min-height:38px;gap:3px}.ganadas img{width:33px}
+
+/* tablero, pulsadores y podio */
+#bd{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;flex:1}
+#bd span{display:grid;place-items:center;font-size:clamp(13px,3.4vw,17px);font-weight:800;text-align:center;line-height:1.1;min-height:40px;letter-spacing:-.02em}
+#bd button{padding:0;font:400 clamp(20px,6.1vw,30px)/1 Bagel,Onest,sans-serif;color:var(--oro);min-height:56px;border-radius:10px}#bd button:disabled{opacity:1;background:#00575f;color:transparent}
+.bz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px;flex:1;align-content:center}
+.bz button{background:none;padding:0 0 6px;font:400 23px/1.05 Bagel,Onest,sans-serif;display:grid;justify-items:center;touch-action:none}.bz img{width:min(88%,21vh);transition:transform .07s}.bz button:active img{transform:translateY(5px) scale(.96)}
+.bz button:last-child:nth-child(odd){grid-column:1/-1}.bz button:last-child:nth-child(odd) img{width:min(40vw,21vh)}
+.st{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;text-align:center;gap:10px}.st button{font-size:28px;min-height:60px}
+.pod{display:flex;align-items:flex-end;gap:8px;height:200px}.pod div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-weight:700;font-size:15px;line-height:1.2;overflow-wrap:anywhere}.pod i{display:grid;place-items:center;margin-top:6px;border-radius:12px 12px 0 0;background:var(--c);color:var(--tinta);font:400 21px/1 Bagel,Onest,sans-serif}
+.trofeo{animation:cae .6s cubic-bezier(.3,1.4,.5,1)}@keyframes cae{from{transform:translateY(-40px) scale(.8);opacity:0}}
+
+#aviso{position:fixed;inset:auto 14px calc(14px + var(--pb));z-index:9;max-width:480px;margin:auto;background:var(--crema);color:var(--tinta);border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 0 #0005;font-weight:600}
+#aviso p{flex:1}#aviso button{background:var(--tinta);color:var(--crema);flex:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* los números van en Onest: el cero de Bagel se confunde a distancia */
+#bd button,.pts b,.pod i,.top .big,#clk,.st .big{font-family:Onest,system-ui,sans-serif;font-weight:850;letter-spacing:-.03em}
+#bd button{font-size:clamp(19px,5.7vw,28px)}.pts b{font-size:25px}.pod i{font-size:20px}
+h1+p,.big+p,.big+h2{margin-top:8px}p+h1,p+.big{margin-top:4px}.mid h1+p,.mid .big+p,.mid .big+h2,.card .big+p{margin-top:0}
+.arbol .card .big{font-size:clamp(44px,14vw,68px)}
+@media(max-height:680px){.heroe{height:34vh}.arbol3d{height:34vh}.card.llena{min-height:210px}}
+@media(min-width:820px){.banda p{min-height:2.7em}}
