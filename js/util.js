@@ -1,0 +1,29 @@
+// Utilidades compartidas por los tres juegos
+export const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+export const rnd=n=>Math.random()*n|0;
+export const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// Guardado local. Si el navegador lo bloquea, el juego sigue en memoria
+export const lee=(k,d=null)=>{try{return JSON.parse(localStorage.getItem('sobremesa-'+k))??d}catch(e){return d}};
+export const guarda=(k,v)=>{try{v===null?localStorage.removeItem('sobremesa-'+k):localStorage.setItem('sobremesa-'+k,JSON.stringify(v))}catch(e){}};
+
+let ac,mudo=lee('mudo',false);
+export const estaMudo=()=>mudo;
+export const cambiaSonido=()=>{mudo=!mudo;guarda('mudo',mudo);return mudo};
+export function beep(f,d=.2,at=0,tipo='triangle'){
+  if(mudo)return;
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{});
+    const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;
+    o.type=tipo;o.frequency.value=f;g.gain.setValueAtTime(.14,n);g.gain.exponentialRampToValueAtTime(.001,n+d);
+    o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d);
+  }catch(e){}
+}
+export const vibra=x=>{try{navigator.vibrate?.(x)}catch(e){}};
+
+// Mantiene la pantalla encendida mientras se juega
+let luz;
+export async function despierta(si){
+  try{if(si&&!document.hidden)luz=await navigator.wakeLock?.request('screen');else{await luz?.release();luz=null}}catch(e){}
+}
+export const render=(n,alt='',clase='heroe')=>`<img class="${clase}" src="img/${n}.webp" alt="${alt}">`;

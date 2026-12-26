@@ -1,0 +1,52 @@
+import {cambiaSonido,estaMudo,despierta} from './util.js';
+const JUEGOS={
+  arbol:{n:'El árbol de la familia',d:'Describe, actúa y tararea. De 2 a 4 equipos.',img:'arbol',color:'#b3122c',carga:()=>import('./arbol.js')},
+  duende:{n:'El duende impostor',d:'Uno no sabe la palabra. De 3 a 12 personas.',img:'duende',color:'#1c46b8',carga:()=>import('./duende.js')},
+  concurso:{n:'Noche de concurso',d:'Trivia por turnos o en tablero. De 2 a 5 equipos.',img:'concurso',color:'#00646d',carga:()=>import('./concurso.js')}};
+const raiz=document.getElementById('raiz'),aviso=document.getElementById('aviso'),tema=document.querySelector('meta[name=theme-color]');
+const ico={atras:'<path d="M15 5l-7 7 7 7"/>',son:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9q3 3 0 6M18.5 6q6 6 0 12"/>',mudo:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16.5 9.5l5 5M21.5 9.5l-5 5"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg>`;
+let salir=null,desdePortada=false,instalar=null,turno=0;
+
+function portada(){
+  raiz.innerHTML=`<div id="portada"><header><h1>Sobremesa</h1>${instalar?'<button id="instalar">Instalar</button>':''}</header>${Object.entries(JUEGOS).map(([k,j])=>`<a class="banda ${k}" href="#${k}"><div><h2>${j.n}</h2><p>${j.d}</p></div><img src="img/${j.img}.webp" alt=""></a>`).join('')}</div>`;
+  document.getElementById('instalar')?.addEventListener('click',async()=>{const p=instalar;instalar=null;p.prompt();await p.userChoice;pinta()});
+}
+async function juego(k){
+  const yo=++turno,j=JUEGOS[k],m=await j.carga();
+  if(yo!==turno)return;
+  raiz.innerHTML=`<nav class="barra"><button id="atras" aria-label="Volver a los juegos">${svg('atras')}</button><button id="sonido"></button></nav><main></main>`;
+  const s=document.getElementById('sonido'),pon=()=>{s.innerHTML=svg(estaMudo()?'mudo':'son');s.setAttribute('aria-label',estaMudo()?'Activar sonido':'Silenciar')};
+  pon();s.onclick=()=>{cambiaSonido();pon()};
+  document.getElementById('atras').onclick=()=>{if(desdePortada)history.back();else location.hash=''};
+  salir=m.mount(raiz.querySelector('main'));despierta(true);
+}
+async function ruta(){
+  const k=location.hash.slice(1),j=JUEGOS[k];
+  salir?.();salir=null;document.body.className=j?k:'';tema.content=j?j.color:'#b3122c';document.title=j?j.n+' | Sobremesa':'Sobremesa';
+  if(j)await juego(k);else{turno++;portada();despierta(false)}
+  scrollTo(0,0);
+}
+function pinta(){
+  const suave=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(document.startViewTransition&&!suave&&!document.hidden){const v=document.startViewTransition(ruta);for(const p of [v.ready,v.finished,v.updateCallbackDone])p.catch(()=>{})}else ruta();
+}
+addEventListener('hashchange',e=>{desdePortada=!JUEGOS[new URL(e.oldURL).hash.slice(1)];pinta()});
+document.addEventListener('visibilitychange',()=>{if(salir)despierta(!document.hidden)});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e;if(!salir&&!JUEGOS[location.hash.slice(1)])portada()});
+addEventListener('appinstalled',()=>{instalar=null;if(!salir)portada()});
+ruta();
+
+function avisa(t,b,f){aviso.innerHTML='<p></p><button></button>';aviso.firstChild.textContent=t;aviso.lastChild.textContent=b;aviso.lastChild.onclick=()=>{aviso.hidden=true;f?.()};aviso.hidden=false}
+// Sin conexión y actualizaciones
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&self===top)addEventListener('load',async()=>{
+  try{
+    const habia=!!navigator.serviceWorker.controller,r=await navigator.serviceWorker.register('sw.js');
+    const lista=w=>w?.addEventListener('statechange',()=>{if(w.state==='installed'&&habia)avisa('Hay una versión nueva.','Actualizar',()=>w.postMessage('activar'))});
+    if(r.waiting&&habia)avisa('Hay una versión nueva.','Actualizar',()=>r.waiting.postMessage('activar'));
+    r.addEventListener('updatefound',()=>lista(r.installing));
+    if(habia)navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
+  }catch(e){}
+});
+// En iPhone no existe el botón de instalar: se explica una vez
+if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone&&self===top){let v;try{v=localStorage.getItem('sobremesa-ios');localStorage.setItem('sobremesa-ios','1')}catch(e){}if(!v)avisa('Para instalarla: toca Compartir y luego “Agregar a inicio”.','Entendido')}
