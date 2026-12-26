@@ -110,3 +110,4 @@ h1+p,.big+p,.big+h2{margin-top:8px}p+h1,p+.big{margin-top:4px}.mid h1+p,.mid .bi
 .arbol .card .big{font-size:clamp(44px,14vw,68px)}
 @media(max-height:680px){.heroe{height:34vh}.arbol3d{height:34vh}.card.llena{min-height:210px}}
 @media(min-width:820px){.banda p{min-height:2.7em}}
+.ladron{background:var(--c);color:var(--tinta);min-height:58px;font-size:19px;overflow-wrap:anywhere}.ladron:last-child:nth-child(odd){grid-column:1/-1}
