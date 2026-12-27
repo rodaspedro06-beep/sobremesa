@@ -18,7 +18,7 @@ async function juego(k){
   raiz.innerHTML=`<nav class="barra"><button id="atras" aria-label="Volver a los juegos">${svg('atras')}</button><button id="sonido"></button></nav><main></main>`;
   const s=document.getElementById('sonido'),pon=()=>{s.innerHTML=svg(estaMudo()?'mudo':'son');s.setAttribute('aria-label',estaMudo()?'Activar sonido':'Silenciar')};
   pon();s.onclick=()=>{cambiaSonido();pon()};
-  document.getElementById('atras').onclick=()=>{if(desdePortada)history.back();else location.hash=''};
+  document.getElementById('atras').onclick=()=>{if(desdePortada)history.back();else{history.replaceState(null,'',location.pathname+location.search);pinta()}};
   salir=m.mount(raiz.querySelector('main'));despierta(true);
 }
 async function ruta(){

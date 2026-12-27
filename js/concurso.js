@@ -1,4 +1,4 @@
-import {esc,rnd,mix,lee,guarda,beep,vibra,render} from './util.js';
+import {esc,rnd,mix,lee,guarda,beep,vibra,render,nombres} from './util.js';
 import {BANK,DIF,DN,MIX,PRO,FIN,CATS} from './preguntas.js';
 
 export function mount(app){
@@ -7,11 +7,13 @@ const Q=id=>{const [c,l]=id.split('-'),x=BANK[CATS[c]][l].split('|');return{c:CA
 let st={v:'home',mode:'a',n:['','',''],pts:[],used:[],fu:[],T:0,life:[],cur:null,bd:null,bets:[],fi:0,ok:[],diff:3,sel:PRO.map(c=>CATS.indexOf(c))},tick,lastV='',tapAt=0;
 const N=()=>st.n.length,nm=i=>esc(st.n[i]),fmt=x=>x<0?'−'+-x:String(x);
 const yes=()=>[523,659,784,1046].forEach((f,i)=>beep(f,.25,i*.09)),nop=()=>[196,147].forEach((f,i)=>beep(f,.35,i*.2,'square'));
-function save(){guarda('concurso-ajustes',{used:st.used,fu:st.fu,n:st.v==='home'?st.n:lee('concurso-ajustes',{}).n,sel:st.sel,diff:st.diff,nt:st.nt,pr:st.pr,bt2:st.bt2,mode:st.mode});if(st.v!=='home')guarda('concurso',st.v==='end'?null:st)}
+function save(){st.used=[...new Set(st.used)];guarda('concurso-ajustes',{used:st.used,fu:st.fu,n:st.v==='home'?st.n:lee('concurso-ajustes',{}).n,sel:st.sel,diff:st.diff,nt:st.nt,pr:st.pr,bt2:st.bt2,mode:st.mode});if(st.v!=='home')guarda('concurso',st.v==='end'?null:st)}
 /* elige una pregunta sin usar de la categoría c y dificultad d; si se agotan, las recicla */
-function pickQ(c,d,not=[]){const all=BANK[CATS[c]].map((_,l)=>c+'-'+l).filter(x=>!not.includes(x)),dif=x=>DIF[CATS[c]][x.split('-')[1]],free=a=>a.filter(x=>!st.used.includes(x));
-let p=all.filter(x=>dif(x)===d);if(!p.length){const near=Math.min(...all.map(x=>Math.abs(dif(x)-d)));p=all.filter(x=>Math.abs(dif(x)-d)===near)}
-if(!free(p).length)st.used=st.used.filter(x=>!p.includes(x));p=free(p);return p[rnd(p.length)]}
+function pickQ(c,d,not=[]){const dif=x=>DIF[CATS[c]][x.split('-')[1]],gu=st.gu||[],all=BANK[CATS[c]].map((_,l)=>c+'-'+l).filter(x=>!not.includes(x)),dist=x=>Math.abs(dif(x)-d);
+const mejor=a=>{const m=Math.min(...a.map(dist));return a.filter(x=>dist(x)===m)},libre=x=>!st.used.includes(x),nueva=x=>!gu.includes(x),en=all.filter(x=>dif(x)===d);
+/* orden: nunca vista, vista en otra partida, otra dificultad, y repetir solo si no queda nada */
+let p=en.filter(x=>libre(x)&&nueva(x));if(!p.length){st.used=st.used.filter(x=>!en.includes(x));p=en.filter(nueva)}if(!p.length&&all.some(nueva))p=mejor(all.filter(nueva));if(!p.length)p=mejor(all);
+return p[rnd(p.length)]}
 const difAt=l=>st.diff===3?MIX[l]:st.diff;
 /* st.gu: preguntas ya salidas en esta partida; solo se repiten si no queda ninguna otra */
 function take(l){const d=difAt(l),at=c=>BANK[CATS[c]].map((_,k)=>c+'-'+k).filter(x=>DIF[CATS[c]][x.split('-')[1]]===d),has=c=>at(c).some(x=>!st.used.includes(x));st.gu=st.gu||[];st.seen=st.seen||[];
@@ -25,9 +27,9 @@ function nextA(){if(lvl()>=5)return toFinal();const id=take(lvl());st.cur={id,o:
 const contesta=()=>st.cur.steal>=0?st.cur.steal:who();
 const worth=()=>VAL[lvl()]*(st.cur.steal<0&&st.cur.dbl?2:1);
 function roba(i){const u=st.cur;beep(392,.12);beep(587,.12,.1);beep(880,.25,.2);vibra([60,40,60]);u.rb=1;u.left=15;if(st.mode==='a'){u.steal=i;st.v='steal'}else{u.b=i;u.m=15;st.v='talk'}}
-function fail(k){const u=st.cur;if(k)u.bad.push(k);if(u.steal<0){if(u.dbl)st.pts[who()]-=VAL[lvl()];st.v='rob'}else{st.pts[u.steal]-=VAL[lvl()];u.res='no';st.v='res'}nop()}
+function fail(k){const u=st.cur;if(k)u.bad.push(k);if(u.steal<0){if(u.dbl)st.pts[who()]-=VAL[lvl()];u.hid=[];st.v='rob'}else{st.pts[u.steal]-=VAL[lvl()];u.res='no';st.v='res'}nop()}
 /* --- modalidad 2 --- */
-function newBoard(){const f=c=>st.used.filter(x=>x.startsWith(c+'-')).length/BANK[CATS[c]].length,cs=mix(st.sel).sort((a,b)=>f(a)-f(b)).slice(0,5),ids=[];for(let l=0;l<5;l++)cs.forEach(c=>ids.push(pickQ(c,difAt(l),ids)));st.bd={cs,ids,done:[],sp:[5+rnd(20)],turn:rnd(N())};st.v='board'}
+function newBoard(){const f=c=>st.used.filter(x=>x.startsWith(c+'-')).length/BANK[CATS[c]].length,cs=mix(st.sel).sort((a,b)=>f(a)-f(b)).slice(0,5),ids=[];for(let l=0;l<5;l++)cs.forEach(c=>ids.push(pickQ(c,difAt(l),ids)));st.gu=[...(st.gu||[]),...ids];st.bd={cs,ids,done:[],sp:[5+rnd(20)],turn:rnd(N())};st.v='board'}
 /* --- final --- */
 function toFinal(){let a=FIN.map((_,i)=>i).filter(i=>!st.fu.includes(i));if(!a.length){st.fu=[];a=FIN.map((_,i)=>i)}st.f=a[rnd(a.length)];st.fu.push(st.f);st.bets=[];st.ok=[];st.fi=0;st.v='fin'}
 const bv=l=>VAL[l]*((st.bn||0)+1),more=()=>(st.bn||0)+1<(st.bt2||1);
@@ -45,11 +47,12 @@ home:()=>{const sv=lee('concurso');return `${render('concurso','Escenario de con
 ${sv?'<button data-a="resume">Continuar la partida pendiente</button>':''}<button class="go end" data-a="begin" ${st.sel.length<5?'disabled':''}>¡Al aire!</button>`},
 turn:()=>{const u=st.cur,l=st.life[who()];return `${scs(who())}<div class="mid"><p>Ronda ${lvl()+1} de 5${PR()>1?`, pregunta ${Math.floor(st.T/N())%PR()+1} de ${PR()}`:''}. Turno de</p><div class="big">${nm(who())}</div><h2>${Q(u.id).c} por ${VAL[lvl()]*(u.dbl?2:1)}</h2><p>Pregunta ${Q(u.id).d}</p></div><button data-a="dbl" aria-pressed="${u.dbl}" ${l.dbl||u.dbl?'':'disabled'}>${l.dbl||u.dbl?`Comodín doble: vale ${VAL[lvl()]*2}, pero si fallan pierden ${VAL[lvl()]}`:'Ya usaron el comodín doble'}</button>${tbtn()}<button class="go" data-a="show">Ver la pregunta</button>`},
 q:()=>{const u=st.cur,l=st.life[who()];return `${scs(who())}${bar(30)}<div class="card"><small>${Q(u.id).c}, ${Q(u.id).d}, ${worth()} puntos</small><h2>${Q(u.id).q}</h2></div>${opts(true)}<div class="two end"><button data-a="half" ${l.half&&!u.hid.length?'':'disabled'}>Quitar dos${l.half>1?' ('+l.half+')':''}</button><button data-a="swap" ${l.swap?'':'disabled'}>Cambiar pregunta${l.swap>1?' ('+l.swap+')':''}</button></div>`},
-rob:()=>{const u=st.cur,a=st.mode==='a',v=a?VAL[lvl()]:u.w,f=a?who():u.b,q=Q(u.id);return `${scs(-1)}<div class="card"><small>¡${nm(f)} falló! ${v} puntos en juego</small><h2>${q.q}</h2></div>${a?opts(false):''}<div class="grupo end c"><div><h2>¿Quién la roba?</h2><p>Si acierta, gana ${v}. Si falla, los pierde.</p></div><div class="two">${st.n.map((n,i)=>i===f?'':`<button class="ladron" style="--c:${COL[i]}" data-a="robi" data-i="${i}">${esc(n)}</button>`).join('')}</div><button data-a="robno">Nadie la roba</button></div>`},
+pausa:()=>`<div class="mid"><p>Juego en pausa</p><div class="big">${nm(st.pv==='q'?who():st.pv==='steal'?st.cur.steal:st.cur.b)}</div><p>Quedan ${Math.ceil(st.cur.left)} segundos para contestar.</p></div><button class="go" data-a="sigue">Seguir</button>`,
+rob:()=>{const u=st.cur,a=st.mode==='a',v=a?VAL[lvl()]:u.w,f=a?who():u.b,q=Q(u.id);return `${scs(-1)}<div class="card"><small>¡${nm(f)} falló${a?u.dbl?` y perdió ${v}`:'':` y perdió ${v}`}! ${v} puntos en juego</small><h2>${q.q}</h2></div>${a?opts(false):''}<div class="grupo end c"><div><h2>¿Quién la roba?</h2><p>Si acierta, gana ${v}. Si falla, los pierde.</p></div><div class="two">${st.n.map((n,i)=>i===f?'':`<button class="ladron" style="--c:${COL[i]}" data-a="robi" data-i="${i}">${esc(n)}</button>`).join('')}</div><button data-a="robno">Nadie la roba</button></div>`},
 peek:()=>`<div class="mid"><p>${st.cur.left<=0&&!st.nt?'Se acabó el tiempo. ':''}La respuesta la revisa</p><div class="big">${nm(st.cur.b)}</div><p>Que solo mire alguien de ese equipo y no la diga: si fallaron, los demás todavía pueden robarla.</p></div><button class="go" data-a="peek">Ver la respuesta</button>`,
 steal:()=>{const u=st.cur;return `${scs(u.steal)}${bar(15)}<div class="card"><small>¡${nm(u.steal)} roba la pregunta! ${worth()} puntos</small><h2>${Q(u.id).q}</h2></div>${opts(true)}<button class="end" data-a="nada">No sabemos</button>`},
 res:()=>{const u=st.cur,w=contesta();return `${scs(-1)}<div class="card"><small>${Q(u.id).c}</small><h2>${Q(u.id).q}</h2></div>${opts(false)}<div class="c"><h2>${u.res==='ok'?`¡Correcto! ${worth()} puntos para ${nm(w)}`:`${u.steal>=0?`${nm(u.steal)} falló el robo y perdió ${VAL[lvl()]}. `:''}Era: ${Q(u.id).a}`}</h2></div><button class="go end" data-a="nextA">Siguiente</button>`},
-board:()=>{const b=st.bd;return `${scs(b.turn)}<h2 class="c">${b.done.length<25?`${(st.bt2||1)>1?`Tablero ${(st.bn||0)+1} de ${st.bt2}. `:''}Elige ${nm(b.turn)}`:'¡Tablero completo!'}</h2><div id="bd">${b.cs.map(c=>`<span>${CATS[c].replace('Matem','Mate&shy;m')}</span>`).join('')}${VAL.map((v,l)=>b.cs.map((c,k)=>`<button data-a="cell" data-i="${l*5+k}" aria-label="${CATS[c]} por ${bv(l)}" ${b.done.includes(l*5+k)?'disabled':''}>${bv(l)}</button>`).join('')).join('')}</div>${tbtn()}<button class="${b.done.length<25?'':'go'}" data-a="${more()?'nb':'fin'}">${more()?'Pasar al siguiente tablero':'Ir a la apuesta final'}</button>`},
+board:()=>{const b=st.bd;return `${scs(b.turn)}<h2 class="c">${b.done.length<25?`${(st.bt2||1)>1?`Tablero ${(st.bn||0)+1} de ${st.bt2}. `:''}Elige ${nm(b.turn)}`:'¡Tablero completo!'}</h2><div id="bd">${b.cs.map(c=>`<span>${CATS[c].replace('Matem','Mate&shy;m')}</span>`).join('')}${VAL.map((v,l)=>b.cs.map((c,k)=>`<button data-a="cell" data-i="${l*5+k}" aria-label="${CATS[c]} por ${bv(l)}" ${b.done.includes(l*5+k)?'disabled':''}>${bv(l)}</button>`).join('')).join('')}</div>${tbtn()}<button class="${b.done.length<25?'':'go'}" data-a="${more()?'nb':'fin'}">${more()?'Pasar al siguiente tablero':'Ir a la apuesta final'}</button>${more()?'<button data-a="fin">Ir a la apuesta final</button>':''}`},
 sorp:()=>{const w=st.bd.turn;return `<div class="mid"><p>${Q(st.cur.id).c}</p><div class="big">¡Casilla sorpresa!</div><h2>Solo contesta ${nm(w)}. ¿Cuánto apuestan?</h2></div>${stepper(w)}<button class="go" data-a="sgo">Apostar y ver la pregunta</button>`},
 clue:()=>{const u=st.cur,q=Q(u.id);return `<div class="card" style="min-height:170px"><small>${q.c}, ${q.d}, por ${u.w}</small><h2>${q.q}</h2></div><p class="c"><b>Toquen su botón para pedir la palabra.</b> Si fallan, pierden los puntos.</p><div class="bz">${st.n.map((n,i)=>`<button data-a="buzz" data-i="${i}">${render('pulsador'+i,'','')}${esc(n)}</button>`).join('')}</div><button data-a="nobody">Nadie sabe</button>`},
 talk:()=>{const u=st.cur,q=Q(u.id);return `${bar(u.m)}<div class="card" style="min-height:170px"><small>${q.c}, ${q.d}, por ${u.w}</small><h2>${q.q}</h2></div><div class="mid"><p>Tiene la palabra</p><div class="big">${nm(u.b)}</div><p>Digan la respuesta en voz alta antes de verla.</p></div><button class="go" data-a="seeB">${u.sor||u.rb?'Ver la respuesta':'Ya contestamos'}</button>`},
@@ -63,11 +66,11 @@ end:()=>{const m=Math.max(...st.pts),lo=Math.min(0,...st.pts),w=st.n.filter((_,i
 const stepper=i=>{const c=cap(i),b=st.bt;return `<div class="st"><button data-a="bs" data-d="-50" aria-label="Menos">−</button><div class="big">${b}</div><button data-a="bs" data-d="50" aria-label="Más">+</button></div><div class="three">${[['Nada',st.v==='sorp'?50:0],['Mitad',Math.round(c/100)*50],['Todo',c]].map(([t,x])=>`<button data-a="bp" data-d="${x}" aria-pressed="${b===x}">${st.v==='sorp'&&t==='Nada'?'Mínimo':t}</button>`).join('')}</div>`};
 function names(){st.n=st.n.map((n,i)=>document.getElementById('n'+i)?.value.trim()??n)}
 function clock(){clearInterval(tick);if(st.nt||!/^(q|steal|talk)$/.test(st.v))return;let p=performance.now();tick=setInterval(()=>{const n=performance.now(),u=st.cur,b=Math.ceil(u.left);u.left-=Math.min(.6,(n-p)/1000);p=n;const e=document.getElementById('tb');if(!e)return clearInterval(tick);e.style.width=Math.max(0,u.left/e.dataset.m*100)+'%';if(Math.ceil(u.left)!==b&&u.left<5&&u.left>0)beep(880,.07);
-if(u.left<=0){clearInterval(tick);if(st.v==='talk'){nop();st.v=u.sor||u.rb?'judge':'peek'}else fail();tapAt=Date.now()+300;draw()}},100)}
-function draw(){app.className=st.v==='home'?'inicio':'';app.innerHTML=V[st.v]();const k=st.v+st.T+st.fi;if(k!==lastV){scrollTo(0,0);lastV=k}clock();save()}
+if(u.left<=0){clearInterval(tick);if(st.v==='talk'){nop();st.v=u.sor||u.rb?'judge':'peek'}else fail();draw();tapAt=Date.now()+300}},100)}
+function draw(){app.className=st.v==='home'?'inicio':'';app.innerHTML=V[st.v]();const k=st.v+st.T+st.fi;if(k!==lastV){scrollTo(0,0);lastV=k;tapAt=Date.now()}clock();save()}
 function start(){st.pts=st.n.map(()=>0);st.life=st.n.map(()=>{const k=st.mode==='a'&&PR()>2?2:1;return{half:k,swap:k,dbl:k}});st.T=0;st.seen=[];st.gu=[];st.bn=0;if(st.mode==='a')nextA();else newBoard();yes()}
-const A={robno(){const u=st.cur;if(st.mode==='a'){u.res='no';st.v='res'}else{u.b=-1;u.nr=1;st.v='judge'}},peek(){st.v='judge'},robi(b){roba(+b.dataset.i)},pr(b){names();st.pr=+b.dataset.i},bn(b){names();st.bt2=+b.dataset.i},tm(b){if(st.v==='home')names();st.nt=b.dataset.i?+b.dataset.i:st.nt?0:1},df(b){names();st.diff=+b.dataset.i},ct(b){names();const i=+b.dataset.i,k=st.sel.indexOf(i);k<0?st.sel.push(i):st.sel.splice(k,1)},ma(){names();st.mode='a'},mb(){names();st.mode='b'},add(){names();st.n.push('')},less(){names();st.n.pop()},
-begin(){names();save();st.n=st.n.map((n,i)=>n||'Equipo '+(i+1));start()},again(){start()},home(){st.v='home'},
+const A={sigue(){st.v=st.pv},robno(){const u=st.cur;if(st.mode==='a'){u.res='no';st.v='res'}else{u.b=-1;u.nr=1;st.v='judge'}},peek(){st.v='judge'},robi(b){roba(+b.dataset.i)},pr(b){names();st.pr=+b.dataset.i},bn(b){names();st.bt2=+b.dataset.i},tm(b){if(st.v==='home')names();st.nt=b.dataset.i?+b.dataset.i:st.nt?0:1},df(b){names();st.diff=+b.dataset.i},ct(b){names();const i=+b.dataset.i,k=st.sel.indexOf(i);k<0?st.sel.push(i):st.sel.splice(k,1)},ma(){names();st.mode='a'},mb(){names();st.mode='b'},add(){names();st.n.push('')},less(){names();st.n.pop()},
+begin(){names();save();st.n=nombres(st.n,'Equipo');start()},again(){start()},home(){st.v='home'},
 resume(){const s=lee('concurso');if(s?.pts?.length)st=safe(s)},
 dbl(){const u=st.cur,l=st.life[who()];u.dbl=!u.dbl;l.dbl+=u.dbl?-1:1},show(){st.v='q'},
 half(){const u=st.cur;st.life[who()].half--;u.hid=mix(u.o.filter(x=>x!==Q(u.id).a)).slice(0,2)},swap(){const u=st.cur;st.life[who()].swap--;u.id=take(lvl());u.o=mix(Q(u.id).o);u.hid=[];u.bad=[];u.left=30},
@@ -78,10 +81,17 @@ okB(){const u=st.cur;st.pts[u.b]+=u.w;st.bd.turn=u.b;yes();st.v='board'},noB(){c
 bets(){st.v='gate'},bet(){st.bt=0;st.v='bet'},bs(b){const i=st.v==='sorp'?st.bd.turn:st.fi;st.bt=Math.max(st.v==='sorp'?50:0,Math.min(cap(i),st.bt+ +b.dataset.d))},bp(b){st.bt=+b.dataset.d},
 betok(){st.bets.push(st.bt);st.fi++;st.v=st.fi>=N()?'fq':'gate'},fsee(){st.v='fj'},fok(b){const i=+b.dataset.i,k=st.ok.indexOf(i);k<0?st.ok.push(i):st.ok.splice(k,1)},
 crown(){st.bets.forEach((x,i)=>st.pts[i]+=st.ok.includes(i)?x:-x);st.v='end';yes()}};
-const safe=s=>{if(!V[s.v])s.v=s.mode==='a'?'q':'board';if(!s.sel){s.sel=st.sel;s.diff=3}if(s.v==='bet')s.v='gate';return s};
-app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const n=Date.now();if(/^(peek|robi|robno|ans|nextA|show|buzz|cell|seeB|okB|noB|toB|bet|betok|fsee|crown|nada)$/.test(b.dataset.a)){if(n-tapAt<380)return;tapAt=n}if(A[b.dataset.a](b)!==true)draw()});
+/* al salir con el reloj corriendo, la pregunta se oculta y el tiempo se detiene */
+const pausa=s=>{if(!s.nt&&/^(q|steal|talk)$/.test(s.v)){s.pv=s.v;s.v='pausa'}return s};
+const safe=s=>{if(!V[s.v])s.v=s.mode==='a'?'q':'board';if(!s.sel){s.sel=st.sel;s.diff=3}if(s.v==='bet')s.v='gate';return pausa(s)};
+const toca=b=>{if(!b||b.disabled||Date.now()-tapAt<350)return;if(A[b.dataset.a](b)!==true)draw()};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!(b.dataset.a==='buzz'&&e.detail))toca(b)});
+/* los pulsadores cuentan al tocar, no al soltar: gana quien llega primero aunque haya varios dedos a la vez */
+app.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a=buzz]');if(b){e.preventDefault();toca(b)}});
+const oculta=()=>{if(document.hidden&&!st.nt&&/^(q|steal|talk)$/.test(st.v)){clearInterval(tick);pausa(st);draw()}};
+document.addEventListener('visibilitychange',oculta);
 const g=lee('concurso-ajustes');
 if(g){st.used=g.used||[];st.fu=g.fu||[];if(g.sel?.length>4)Object.assign(st,{sel:g.sel,diff:g.diff,nt:g.nt,pr:g.pr,bt2:g.bt2,mode:g.mode||'a'});if(g.n?.length>1)st.n=g.n}
 draw();
-return()=>{if(st.v==='home')names();save();clearInterval(tick)};
+return()=>{document.removeEventListener('visibilitychange',oculta);if(st.v==='home')names();save();clearInterval(tick)};
 }
