@@ -14,7 +14,8 @@ function portada(){
   document.getElementById('instalar')?.addEventListener('click',async()=>{const p=instalar;instalar=null;p.prompt();await p.userChoice;pinta()});
 }
 async function juego(k){
-  const yo=++turno,j=JUEGOS[k],m=await j.carga();
+  const yo=++turno,j=JUEGOS[k];let m;
+  try{m=await j.carga()}catch(e){if(yo===turno){raiz.innerHTML='<main><div class="mid"><div class="big">No se pudo abrir el juego</div><p>Conéctate a internet una vez para terminar de descargarlo.</p></div><button class="go">Volver a los juegos</button></main>';raiz.querySelector('button').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);location.reload()}}return}
   if(yo!==turno)return;
   raiz.innerHTML=`<nav class="barra"><button id="atras" aria-label="Volver a los juegos">${svg('atras')}</button><button id="sonido"></button></nav><main></main>`;
   const s=document.getElementById('sonido'),pon=()=>{s.innerHTML=svg(estaMudo()?'mudo':'son');s.setAttribute('aria-label',estaMudo()?'Activar sonido':'Silenciar')};

@@ -5,7 +5,7 @@ export function mount(app){
 const NAV=navidad(),QUIEN=NAV?'duende impostor':'impostor',temas=[...(NAV?['Navidad']:[]),...Object.keys(TEMAS)];
 /* tem: temas elegidos en cada modo. "Navidad" reúne todas las listas navideñas */
 const elegidos=()=>(st.tem[modo()]||[]).filter(t=>temas.includes(t));
-const banco=()=>elegidos().flatMap(t=>t==='Navidad'?Object.entries(NAVIDAD):[[t,TEMAS[t]]]).flatMap(([c,w])=>w.split(',').map(x=>[c,x]));
+const palabras=ts=>ts.flatMap(t=>t==='Navidad'?Object.entries(NAVIDAD):[[t,TEMAS[t]]]).flatMap(([c,w])=>w.split(',').map(x=>[c,x])),banco=()=>palabras(elegidos());
 let st={v:'home',n:['','','',''],k:1,hint:true,pts:[],i:0,imp:[],w:'',cat:'',first:0,left:180,sel:[],used:[],res:'',rd:0,tem:{navidad:['Navidad'],siempre:Object.keys(TEMAS)}},tick;
 const g0=lee('duende-ajustes');if(g0?.n?.length>2)Object.assign(st,g0);
 const name=i=>esc(st.n[i]),list=a=>a.map(name).join(' y ');
@@ -25,15 +25,16 @@ talk:()=>`<div class="c"><p>Tiempo para sospechar</p><div class="big" id="clk">$
 <ol class="pasos"><li>Por turnos, cada quien dice una sola palabra relacionada con la secreta.</li><li>Den dos vueltas. Si eres muy obvio, ayudas al impostor; si eres muy raro, pareces el impostor.</li><li>Discutan, cuenten hasta tres y señalen al sospechoso.</li></ol><button class="go end" data-a="vote">Ya votamos</button>`,
 vote:()=>`${elf(1,1)}<div><h1>¿A quién señalaron más?</h1><p>${st.k>1?'Elige a dos personas.':'Elige a una persona. Si hay empate, voten otra vez.'}</p></div><div class="two">${st.n.map((n,i)=>`<button data-a="pick" data-i="${i}" aria-pressed="${st.sel.includes(i)}">${name(i)}</button>`).join('')}</div><button class="go end" data-a="reveal" ${st.sel.length<st.k?'disabled':''}>Revelar</button>`,
 last:()=>`${elf(0,1)}<div class="card llena" style="min-height:200px"><p>${st.k>1?'¡Los atraparon!':'¡Lo atraparon!'}</p><div class="big">${list(st.imp)}</div><p>Última oportunidad: ${st.k>1?'los impostores pueden':'el impostor puede'} decir la palabra en voz alta. Un solo intento.</p></div><button class="go" data-a="see2">Ya la dijo, ver la palabra</button>`,
-check:()=>`<div class="card llena"><p>La palabra era</p><div class="big">${st.w}</div><p>¿La adivinó?</p></div><div class="two"><button data-a="yes">Sí, la adivinó</button><button data-a="no">No la adivinó</button></div>`,
+check:()=>`<div class="card llena"><p>La palabra era</p><div class="big">${st.w}</div><p>${st.k>1?'¿Alguno la adivinó?':'¿La adivinó?'}</p></div><div class="two"><button data-a="yes">Sí, la adivinó</button><button data-a="no">No la adivinó</button></div>`,
 end:()=>`${st.res==='town'?render('trofeo','','heroe chico trofeo'):elf(0,1)}<div class="c"><h1>${st.res==='town'?'¡Gana la familia!':st.res==='uno'?'¡Un impostor se escapó!':st.k>1?'¡Ganan los impostores!':'¡Gana el impostor!'}</h1><p>${st.res==='town'?'Atraparon a ':st.res==='uno'?`Atraparon a <b>${list(st.imp.filter(i=>st.sel.includes(i)))}</b>, pero se escapó `:st.res==='guess'?(st.k>1?'Adivinaron la palabra: ':'Adivinó la palabra: '):(st.k>1?'Se escaparon: ':'Se escapó: ')}<b>${list(st.res==='uno'?st.imp.filter(i=>!st.sel.includes(i)):st.imp)}</b>. La palabra era <b>${st.w}</b>.</p><p>${st.res==='town'?'Un punto para cada inocente.':st.res==='guess'?'Dos puntos por adivinar.':st.res==='uno'?'Tres puntos solo para quien escapó.':'Tres puntos por escapar.'}</p></div>${board()}<button class="go end" data-a="deal">Otra ronda</button><button data-a="home">Cambiar jugadores</button>`};
 const ajustes=()=>guarda('duende-ajustes',{n:st.n,k:st.k,hint:st.hint,used:st.used,old:st.old||null,tem:st.tem});
 /* al reabrir nunca se muestra la palabra de alguien */
 const seguro=s=>{if(s.v==='see')s.v='pass';return s};
 let antes='',cambio=0;
-function draw(){app.className=st.v==='home'?'inicio':'';app.innerHTML=V[st.v]();if(st.v!=='home'){guarda('duende',st);guarda('duende-ajustes',{...lee('duende-ajustes',{}),used:st.used})}const k=st.v+st.i;if(k!==antes){cambio=Date.now();scrollTo(0,0)}antes=k}
+function draw(){app.className=st.v==='home'?'inicio':'v-'+st.v;app.innerHTML=V[st.v]();if(st.v!=='home'){guarda('duende',st);guarda('duende-ajustes',{...lee('duende-ajustes',{}),used:st.used})}const k=st.v+st.i;if(k!==antes){cambio=Date.now();scrollTo(0,0)}antes=k}
 function names(){st.n=st.n.map((n,i)=>document.getElementById('n'+i)?.value.trim()??n)}
-function deal(){if(st.n.length<6)st.k=1;const pool=banco();let free=pool.filter(p=>!st.used.includes(p[1]));if(!free.length){const w=pool.map(p=>p[1]);st.used=st.used.filter(x=>!w.includes(x));free=pool}
+function deal(){if(st.n.length<6)st.k=1;/* una partida pendiente puede seguir aunque se hayan quitado todos los temas */
+const pool=banco().length?banco():palabras(temas);let free=pool.filter(p=>!st.used.includes(p[1]));if(!free.length){const w=pool.map(p=>p[1]);st.used=st.used.filter(x=>!w.includes(x));free=pool}
 const [c,w]=free[rnd(free.length)];st.used.push(w);const ids=st.n.map((_,i)=>i),imp=[];while(imp.length<st.k)imp.push(ids.splice(rnd(ids.length),1)[0]);
 Object.assign(st,{v:'pass',i:0,imp,w,cat:c,first:Math.random()<.85?ids[rnd(ids.length)]:rnd(st.n.length),left:180,sel:[],rd:st.rd+1})}
 function run(){clearInterval(tick);let p=performance.now();tick=setInterval(()=>{const n=performance.now(),b=Math.ceil(st.left);st.left-=(n-p)/1000;p=n;const c=document.getElementById('clk');if(!c||st.left<=0){clearInterval(tick);if(c){c.textContent='¡A votar!';[523,392,523].forEach((f,i)=>beep(f,.3,i*.2))}return}if(Math.ceil(st.left)!==b){c.textContent=mmss();if(st.left<5)beep(880,.08)}},200)}
@@ -45,6 +46,9 @@ vote(){clearInterval(tick);st.v='vote'},pick(i){const s=st.sel,k=s.indexOf(i);if
 reveal(){if(st.imp.every(i=>st.sel.includes(i))){st.v='last';beep(784,.3)}else finish(st.imp.some(i=>st.sel.includes(i))?'uno':'free')},
 see2(){st.v='check'},yes(){finish('guess')},no(){finish('town')},deal,home(){guarda('duende',null);st.old=Object.fromEntries(st.n.map((n,i)=>[n,st.pts[i]]));st.v='home'},cero(){names();st.old=null}};
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,now=Date.now();if(now-cambio<350)return;A[a](+b.dataset.i);draw();if(a==='resume'&&st.v==='talk')run();if(a==='add')document.getElementById('n'+(st.n.length-1)).focus()});
+/* si salen de la app con la palabra a la vista, se oculta */
+const oculta=()=>{if(document.hidden&&st.v==='see'){st.v='pass';draw()}};
+document.addEventListener('visibilitychange',oculta);
 draw();
-return()=>{if(st.v==='home'){names();ajustes()}clearInterval(tick)};
+return()=>{document.removeEventListener('visibilitychange',oculta);if(st.v==='home'){names();ajustes()}clearInterval(tick)};
 }

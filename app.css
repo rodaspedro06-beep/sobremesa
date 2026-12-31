@@ -43,7 +43,7 @@ input:focus{outline:3px solid var(--oro);outline-offset:0}input::placeholder{col
 .barra{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--pt) + 6px) 8px 0;max-width:600px;margin:auto}
 .barra button{background:none;width:48px;height:48px;padding:0;display:grid;place-items:center}
 .barra svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-main{max-width:600px;margin:auto;min-height:calc(100dvh - 54px - var(--pt));padding:4px 18px calc(20px + var(--pb));display:flex;flex-direction:column;gap:14px}
+main{max-width:600px;margin:auto;min-height:calc(100dvh - 56px - var(--pt));padding:4px 18px calc(20px + var(--pb));display:flex;flex-direction:column;gap:14px}
 .end{margin-top:auto}.c{text-align:center}
 .inicio{gap:22px;text-align:left}
 .inicio>.go{position:sticky;bottom:calc(16px + var(--pb));z-index:2;margin-top:auto}
@@ -122,3 +122,31 @@ body.siempre:not(.duende):not(.concurso){--bg:#b9480f;--hondo:#883207;--tono:#a8
 @media(min-width:820px){#portada{grid-template-rows:auto auto 1fr}#modo{grid-column:1/-1;margin-inline:36px;width:340px}}
 .fila{display:flex;align-items:center;justify-content:space-between;gap:10px}.fila button{min-height:44px;flex:none;font-size:15px}
 .resp{border-top:3px dashed #d9c39c;padding-top:14px;width:100%;font-size:21px;font-weight:700}.resp small{display:block;font-weight:500;color:var(--tinta)}
+.ganadas b{align-self:center;font-size:19px;margin-left:5px}
+
+/* nombres largos: se parten en vez de salirse */
+.mid,.card{grid-template-columns:minmax(0,1fr)}.mid .big,.card .big{max-width:100%;overflow-wrap:anywhere}
+/* pedir la palabra: todos los pulsadores caben siempre, sin bajar la pantalla */
+.v-clue{height:calc(100dvh - 56px - var(--pt));min-height:0;gap:10px}
+.v-clue .card{flex:none;min-height:0!important;padding:16px}
+.v-clue>p,.v-clue>button{flex:none}
+.v-clue .bz{min-height:0;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);align-content:stretch;gap:8px}
+.v-clue .bz button{grid-column:span 3;min-height:0;grid-template-rows:minmax(0,1fr) auto;padding:0;overflow-wrap:anywhere;font-size:clamp(17px,2.7vh,23px)}
+.v-clue .bz img,.v-clue .bz button:last-child img{width:100%;height:100%;min-height:0;object-fit:contain;object-position:50% 100%}
+.v-clue .bz button:last-child:nth-child(3){grid-column:1/-1}
+.v-clue .bz button:first-child:nth-last-child(5),.v-clue .bz button:first-child:nth-last-child(5)~button{grid-column:span 2}
+.v-clue .bz button:first-child:nth-last-child(5)~button:nth-child(4){grid-column:2/span 2}
+/* pantallas bajas: menos aire y la acción principal siempre a la vista */
+@media(max-height:740px){
+main:not(.inicio){gap:9px}
+.v-q .card,.v-steal .card,.v-rob .card,.v-res .card{padding:14px 14px;gap:6px}
+.v-q .card h2,.v-steal .card h2,.v-rob .card h2,.v-res .card h2{font-size:20px}
+.op{gap:7px}.op button{min-height:47px;font-size:17px;padding-block:7px}
+.sc{padding-block:4px}#bd button{min-height:42px}#bd span{min-height:32px}
+.v-board>button:not(.go){min-height:42px;padding-block:6px}
+.v-rob .grupo.end{gap:7px}.v-rob .ladron{min-height:48px}
+}
+main:not(.inicio)>.go.end,.v-rob .grupo.end{position:sticky;bottom:calc(10px + var(--pb));z-index:2}
+main:not(.inicio)>.go.end{box-shadow:0 6px 0 var(--oro2),0 0 0 10px var(--bg)}
+main:not(.inicio)>.go.end:active{box-shadow:0 1px 0 var(--oro2),0 0 0 10px var(--bg)}
+.v-rob .grupo.end{background:var(--bg);box-shadow:0 0 0 10px var(--bg)}

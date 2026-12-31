@@ -26,7 +26,7 @@ let luz;
 export async function despierta(si){
   try{if(si&&!document.hidden)luz=await navigator.wakeLock?.request('screen');else{await luz?.release();luz=null}}catch(e){}
 }
-export const render=(n,alt='',clase='heroe')=>`<img class="${clase}" src="img/${n}.webp" alt="${alt}">`;
+export const render=(n,alt='',clase='heroe')=>`<img class="${clase}" src="img/${n}.webp" alt="${alt}" decoding="sync">`;
 
 // Nombres sin vacíos ni repetidos: dos "Ana" pasan a ser "Ana" y "Ana 2"
 export const nombres=(lista,base)=>{const r=[];lista.forEach((n,i)=>{const b=n.trim()||base+' '+(i+1);let x=b,k=2;while(r.some(y=>y.toLowerCase()===x.toLowerCase()))x=b+' '+k++;r.push(x)});return r};

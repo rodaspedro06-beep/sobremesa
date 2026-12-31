@@ -70,7 +70,7 @@ const stepper=i=>{const c=cap(i),b=st.bt;return `<div class="st"><button data-a=
 function names(){st.n=st.n.map((n,i)=>document.getElementById('n'+i)?.value.trim()??n)}
 function clock(){clearInterval(tick);if(st.nt||!/^(q|steal|talk)$/.test(st.v))return;let p=performance.now();tick=setInterval(()=>{const n=performance.now(),u=st.cur,b=Math.ceil(u.left);u.left-=Math.min(.6,(n-p)/1000);p=n;const e=document.getElementById('tb');if(!e)return clearInterval(tick);e.style.width=Math.max(0,u.left/e.dataset.m*100)+'%';if(Math.ceil(u.left)!==b&&u.left<5&&u.left>0)beep(880,.07);
 if(u.left<=0){clearInterval(tick);if(st.v==='talk'){nop();st.v=u.sor||u.rb?'judge':'peek'}else fail();draw();tapAt=Date.now()+300}},100)}
-function draw(){app.className=st.v==='home'?'inicio':'';app.innerHTML=V[st.v]();const k=st.v+st.T+st.fi;if(k!==lastV){scrollTo(0,0);lastV=k;tapAt=Date.now()}clock();save()}
+function draw(){app.className=st.v==='home'?'inicio':'v-'+st.v;app.innerHTML=V[st.v]();const k=st.v+st.T+st.fi;if(k!==lastV){scrollTo(0,0);lastV=k;tapAt=Date.now()}clock();save()}
 function start(){st.pts=st.n.map(()=>0);st.life=st.n.map(()=>{const k=st.mode==='a'&&PR()>2?2:1;return{half:k,swap:k,dbl:k}});st.T=0;st.seen=[];st.gu=[];st.bn=0;if(st.mode==='a')nextA();else newBoard();yes()}
 const A={todas(){names();st.sel=S().length===visibles().length?[]:visibles()},sigue(){st.v=st.pv},robno(){const u=st.cur;if(st.mode==='a'){u.res='no';st.v='res'}else{u.b=-1;u.nr=1;st.v='judge'}},peek(){st.v='judge'},robi(b){roba(+b.dataset.i)},pr(b){names();st.pr=+b.dataset.i},bn(b){names();st.bt2=+b.dataset.i},tm(b){if(st.v==='home')names();st.nt=b.dataset.i?+b.dataset.i:st.nt?0:1},df(b){names();st.diff=+b.dataset.i},ct(b){names();const i=+b.dataset.i,k=st.sel.indexOf(i);k<0?st.sel.push(i):st.sel.splice(k,1)},ma(){names();st.mode='a'},mb(){names();st.mode='b'},add(){names();st.n.push('')},less(){names();st.n.pop()},
 begin(){names();save();st.n=nombres(st.n,'Equipo');start()},again(){start()},home(){st.v='home'},
@@ -91,10 +91,10 @@ const toca=b=>{if(!b||b.disabled||Date.now()-tapAt<350)return;if(A[b.dataset.a](
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!(b.dataset.a==='buzz'&&e.detail))toca(b)});
 /* los pulsadores cuentan al tocar, no al soltar: gana quien llega primero aunque haya varios dedos a la vez */
 app.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a=buzz]');if(b){e.preventDefault();toca(b)}});
-const oculta=()=>{if(document.hidden&&!st.nt&&/^(q|steal|talk)$/.test(st.v)){clearInterval(tick);pausa(st);draw()}};
+const oculta=()=>{if(document.hidden&&st.v==='bet'){st.v='gate';draw()}else if(document.hidden&&!st.nt&&/^(q|steal|talk)$/.test(st.v)){clearInterval(tick);pausa(st);draw()}};
 document.addEventListener('visibilitychange',oculta);
 const g=lee('concurso-ajustes');
-if(g){st.used=g.used||[];st.fu=g.fu||[];if(g.sel?.length>4)Object.assign(st,{sel:g.sel,diff:g.diff,nt:g.nt,pr:g.pr,bt2:g.bt2,mode:g.mode||'a'});if(g.n?.length>1)st.n=g.n}
+if(g){st.used=g.used||[];st.fu=g.fu||[];Object.assign(st,{sel:Array.isArray(g.sel)?g.sel.filter(i=>CATS[i]):st.sel,diff:g.diff??3,nt:g.nt,pr:g.pr,bt2:g.bt2,mode:g.mode||'a'});if(g.n?.length>1)st.n=g.n}
 draw();
 return()=>{document.removeEventListener('visibilitychange',oculta);if(st.v==='home')names();save();clearInterval(tick)};
 }
