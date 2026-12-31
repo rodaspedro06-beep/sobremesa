@@ -30,3 +30,9 @@ export const render=(n,alt='',clase='heroe')=>`<img class="${clase}" src="img/${
 
 // Nombres sin vacíos ni repetidos: dos "Ana" pasan a ser "Ana" y "Ana 2"
 export const nombres=(lista,base)=>{const r=[];lista.forEach((n,i)=>{const b=n.trim()||base+' '+(i+1);let x=b,k=2;while(r.some(y=>y.toLowerCase()===x.toLowerCase()))x=b+' '+k++;r.push(x)});return r};
+
+// Modo de la app. Si nadie lo ha elegido, del 1 de diciembre al 6 de enero es Navidad
+const deTemporada=()=>{const d=new Date(),m=d.getMonth();return m===11||m===0&&d.getDate()<=6?'navidad':'siempre'};
+export const modo=()=>lee('modo')||deTemporada();
+export const navidad=()=>modo()==='navidad';
+export const cambiaModo=m=>guarda('modo',m);

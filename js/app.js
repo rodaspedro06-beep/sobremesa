@@ -1,15 +1,16 @@
-import {cambiaSonido,estaMudo,despierta} from './util.js';
+import {cambiaSonido,estaMudo,despierta,modo,navidad,cambiaModo} from './util.js';
 const JUEGOS={
-  arbol:{n:'El árbol de la familia',d:'Describe, actúa y tararea. De 2 a 4 equipos.',img:'arbol',color:'#b3122c',carga:()=>import('./arbol.js')},
-  duende:{n:'El duende impostor',d:'Uno no sabe la palabra. De 3 a 12 personas.',img:'duende',color:'#1c46b8',carga:()=>import('./duende.js')},
-  concurso:{n:'Noche de concurso',d:'Trivia por turnos o en tablero. De 2 a 5 equipos.',img:'concurso',color:'#00646d',carga:()=>import('./concurso.js')}};
+  arbol:{n:()=>'El árbol de la familia',d:'Describe, actúa, dibuja y más retos. De 2 a 4 equipos.',img:()=>navidad()?'arbol':'arbol-verde',color:()=>navidad()?'#b3122c':'#b9480f',carga:()=>import('./arbol.js')},
+  duende:{n:()=>navidad()?'El duende impostor':'El impostor',d:'Uno no sabe la palabra. De 3 a 12 personas.',img:()=>navidad()?'duende':'impostor',color:()=>'#1c46b8',carga:()=>import('./duende.js')},
+  concurso:{n:()=>'Noche de concurso',d:'Trivia por turnos o en tablero. De 2 a 5 equipos.',img:()=>'concurso',color:()=>'#00646d',carga:()=>import('./concurso.js')}};
 const raiz=document.getElementById('raiz'),aviso=document.getElementById('aviso'),tema=document.querySelector('meta[name=theme-color]');
 const ico={atras:'<path d="M15 5l-7 7 7 7"/>',son:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9q3 3 0 6M18.5 6q6 6 0 12"/>',mudo:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16.5 9.5l5 5M21.5 9.5l-5 5"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg>`;
 let salir=null,desdePortada=false,instalar=null,turno=0;
 
 function portada(){
-  raiz.innerHTML=`<div id="portada"><header><h1>Sobremesa</h1>${instalar?'<button id="instalar">Instalar</button>':''}</header>${Object.entries(JUEGOS).map(([k,j])=>`<a class="banda ${k}" href="#${k}"><div><h2>${j.n}</h2><p>${j.d}</p></div><img src="img/${j.img}.webp" alt=""></a>`).join('')}</div>`;
+  raiz.innerHTML=`<div id="portada"><header><h1>Sobremesa</h1>${instalar?'<button id="instalar">Instalar</button>':''}</header><div id="modo" role="group" aria-label="Modo de juego"><button data-m="navidad" aria-pressed="${navidad()}">Navidad</button><button data-m="siempre" aria-pressed="${!navidad()}">Todo el año</button></div>${Object.entries(JUEGOS).map(([k,j])=>`<a class="banda ${k}" href="#${k}"><div><h2>${j.n()}</h2><p>${j.d}</p></div><img src="img/${j.img()}.webp" alt=""></a>`).join('')}</div>`;
+  for(const b of document.querySelectorAll('#modo button'))b.onclick=()=>{cambiaModo(b.dataset.m);desdePortada=true;pinta()};
   document.getElementById('instalar')?.addEventListener('click',async()=>{const p=instalar;instalar=null;p.prompt();await p.userChoice;pinta()});
 }
 async function juego(k){
@@ -23,7 +24,7 @@ async function juego(k){
 }
 async function ruta(){
   const k=location.hash.slice(1),j=JUEGOS[k];
-  salir?.();salir=null;document.body.className=j?k:'';tema.content=j?j.color:'#b3122c';document.title=j?j.n+' | Sobremesa':'Sobremesa';
+  salir?.();salir=null;document.body.className=(j?k+' ':'')+modo();tema.content=(j||JUEGOS.arbol).color();document.title=j?j.n()+' | Sobremesa':'Sobremesa';
   if(j)await juego(k);else{turno++;portada();despierta(false)}
   scrollTo(0,0);
 }

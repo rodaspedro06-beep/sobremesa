@@ -17,6 +17,7 @@ Sube el número de `VERSION` en `sw.js`. Los celulares que ya la tienen verán e
 ## Dónde está cada cosa
 
 - `js/preguntas.js`: banco de Noche de concurso. Lee la nota del inicio antes de agregar preguntas.
-- `js/arbol.js` y `js/duende.js`: cada juego con sus palabras.
+- `js/palabras.js`: temas de El impostor y retos del árbol, de Navidad y de todo el año.
+- `js/arbol.js`, `js/duende.js` y `js/concurso.js`: la lógica de cada juego.
 - `js/app.js`: portada, navegación, instalación y actualizaciones.
 - `app.css`: colores y componentes. `img/`: renders.

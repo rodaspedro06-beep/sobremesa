@@ -112,3 +112,13 @@ h1+p,.big+p,.big+h2{margin-top:8px}p+h1,p+.big{margin-top:4px}.mid h1+p,.mid .bi
 @media(min-width:820px){.banda p{min-height:2.7em}}
 .ladron{background:var(--c);color:var(--tinta);min-height:58px;font-size:19px;overflow-wrap:anywhere}.ladron:last-child:nth-child(odd){grid-column:1/-1}
 .arbol #aviso,.duende #aviso,.concurso #aviso{display:none}
+
+/* modo Todo el año: el rojo navideño pasa a naranja quemado */
+body.siempre{--baya:#b9480f}
+body.siempre:not(.duende):not(.concurso){--bg:#b9480f;--hondo:#883207;--tono:#a83f0a}
+.banda.arbol{--bg:var(--baya)}
+#portada{grid-template-rows:auto auto repeat(3,minmax(190px,1fr))}
+#modo{display:flex;gap:4px;margin:4px 20px 10px;padding:4px;border-radius:18px;background:#0003}#modo button{flex:1;min-height:44px;background:none}#modo [aria-pressed=true]{background:var(--crema)}
+@media(min-width:820px){#portada{grid-template-rows:auto auto 1fr}#modo{grid-column:1/-1;margin-inline:36px;width:340px}}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:10px}.fila button{min-height:44px;flex:none;font-size:15px}
+.resp{border-top:3px dashed #d9c39c;padding-top:14px;width:100%;font-size:21px;font-weight:700}.resp small{display:block;font-weight:500;color:var(--tinta)}
