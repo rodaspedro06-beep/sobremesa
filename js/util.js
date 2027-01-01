@@ -9,7 +9,7 @@ export const guarda=(k,v)=>{try{v===null?localStorage.removeItem('sobremesa-'+k)
 
 let ac,mudo=lee('mudo',false);
 export const estaMudo=()=>mudo;
-export const cambiaSonido=()=>{mudo=!mudo;guarda('mudo',mudo);return mudo};
+export const cambiaSonido=()=>{mudo=!mudo;if(mudo)calla();guarda('mudo',mudo);return mudo};
 export function beep(f,d=.2,at=0,tipo='triangle'){
   if(mudo)return;
   try{
@@ -17,6 +17,19 @@ export function beep(f,d=.2,at=0,tipo='triangle'){
     const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;
     o.type=tipo;o.frequency.value=f;g.gain.setValueAtTime(.14,n);g.gain.exponentialRampToValueAtTime(.001,n+d);
     o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d);
+  }catch(e){}
+}
+
+// Voz del celular en español. Si el teléfono no tiene una, no habla: el texto siempre está en pantalla
+const tts=typeof window!=='undefined'&&window.speechSynthesis;try{tts?.getVoices()}catch(e){}
+export const calla=()=>{try{tts&&tts.cancel()}catch(e){}};
+export function habla(t){
+  calla();if(mudo||!tts||document.hidden)return;
+  try{
+    const vs=tts.getVoices(),l=v=>v.lang.replace('_','-').toLowerCase(),es=vs.filter(v=>l(v).startsWith('es'));
+    if(vs.length&&!es.length)return;
+    const v=['es-gt','es-mx','es-us','es-419'].map(k=>es.find(v=>l(v)===k)).find(Boolean)||es[0],u=new SpeechSynthesisUtterance(t);
+    if(v)u.voice=v;u.lang=v?.lang||'es-MX';u.rate=.98;tts.speak(u);
   }catch(e){}
 }
 export const vibra=x=>{try{navigator.vibrate?.(x)}catch(e){}};
