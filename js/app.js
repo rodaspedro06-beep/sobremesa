@@ -7,6 +7,8 @@ const JUEGOS={
 const raiz=document.getElementById('raiz'),aviso=document.getElementById('aviso'),tema=document.querySelector('meta[name=theme-color]');
 const ico={atras:'<path d="M15 5l-7 7 7 7"/>',son:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9q3 3 0 6M18.5 6q6 6 0 12"/>',mudo:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16.5 9.5l5 5M21.5 9.5l-5 5"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg>`;
+/* la versión nueva entra sola, pero solo desde la portada: nunca interrumpe una partida */
+let nueva=null;const aplica=()=>{if(nueva&&!JUEGOS[location.hash.slice(1)]){nueva.postMessage('activar');nueva=null}};
 let salir=null,desdePortada=false,instalar=null,turno=0;
 
 function portada(){
@@ -31,7 +33,7 @@ async function ruta(){
   const k=location.hash.slice(1),j=JUEGOS[k];
   salir?.();salir=null;document.body.className=(j?k+' ':'')+modo();tema.content=(j||JUEGOS.arbol).color();document.title=j?j.n()+' | Sobremesa':'Sobremesa';
   if(j)await juego(k);else{turno++;portada();despierta(false)}
-  scrollTo(0,0);
+  scrollTo(0,0);aplica();
 }
 function pinta(){
   const suave=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -48,9 +50,10 @@ function avisa(t,b,f){aviso.innerHTML='<p></p><button></button>';aviso.firstChil
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&self===top)addEventListener('load',async()=>{
   try{
     const habia=!!navigator.serviceWorker.controller,r=await navigator.serviceWorker.register('sw.js');
-    const lista=w=>w?.addEventListener('statechange',()=>{if(w.state==='installed'&&habia)avisa('Hay una versión nueva.','Actualizar',()=>w.postMessage('activar'))});
-    if(r.waiting&&habia)avisa('Hay una versión nueva.','Actualizar',()=>r.waiting.postMessage('activar'));
-    r.addEventListener('updatefound',()=>lista(r.installing));
+    const lista=w=>{if(!w||!habia)return;const ya=()=>{if(w.state==='installed'){nueva=w;aplica()}};ya();w.addEventListener('statechange',ya)};
+    lista(r.waiting);lista(r.installing);r.addEventListener('updatefound',()=>lista(r.installing));
+    /* la app instalada puede pasar días abierta: se busca una versión nueva cada vez que vuelven a ella */
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})});
     if(habia)navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
   }catch(e){}
 });
