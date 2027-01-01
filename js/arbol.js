@@ -1,7 +1,7 @@
-import {esc,lee,guarda,guardaPartida,viva,pendiente,beep,vibra,nombres,mix,navidad} from './util.js';
+import {ajuste,esc,lee,guarda,guardaPartida,viva,pendiente,beep,vibra,nombres,mix,navidad} from './util.js';
 import {RETOS} from './palabras.js';
 
-export function mount(app){
+export function mount(app,ui={}){
 const SEC=60;
 /* cada reto es una ronda; st.plan guarda el orden de esta partida */
 const NAV=navidad(),PIEZA=NAV?'esfera':'fruto',DEF={n:['Familia tamal','Familia ponche','Familia buñuelo','Familia cohetillo'],t:['Los Quetzales','Los Volcanes','Los Jaguares','Los Barriletes']},base=DEF[NAV?'n':'t'],otra=DEF[NAV?'t':'n'];
@@ -21,23 +21,23 @@ function tree(){const N=SPOTS.length,ini=Math.max(0,st.hung.length-N);const s=`<
 const board=()=>`<div class="lista">${st.teams.map((n,i)=>`<div class="pts ${st.v==='ready'&&i===T()?'on':''}">${bola(i)}<span>${esc(n)}</span><b>${st.pts[i]}</b></div>`).join('')}</div>`;
 const resumen=s=>`${s.des?'Desempate':`Ronda ${Math.floor(s.turn/s.teams.length)+1} de ${s.plan?s.R:4}`}, le toca a <b>${esc(s.teams[s.des?s.des.eq[s.des.i]:s.turn%s.teams.length])}</b>. ${s.teams.map((n,i)=>esc(n)+': '+s.pts[i]).join(', ')}.`;
 const V={
-home:()=>`${tree()}<div><h1>El árbol de la familia</h1><p>Un solo celular. Una persona da pistas y su equipo adivina: cada acierto cuelga ${NAV?'una esfera':'un fruto'}.</p></div>${pendiente('arbol',resumen,arm)}
+home:()=>`${tree()}<div class="c"><h1>El árbol de la familia</h1><p>Uno da pistas y su equipo adivina. Cada acierto cuelga ${NAV?'una esfera':'un fruto'}.</p></div>${pendiente('arbol',resumen,arm)}
 <div class="grupo"><h2>Equipos</h2>${st.teams.map((n,i)=>`<label class="tm">${bola(i)}<input id="team${i}" maxlength="22" value="${esc(n)}" placeholder="Equipo ${i+1}" autocomplete="off" aria-label="Nombre del equipo ${i+1}"></label>`).join('')}
-<div class="nums">${st.teams.length<4?'<button data-a="more">Agregar equipo</button>':''}${st.teams.length>2?'<button data-a="less">Quitar equipo</button>':''}</div></div>
-<div class="grupo"><div><h2>Rondas</h2><p>Cada ronda es un reto distinto, de un minuto por equipo. Unos ${Math.round(st.R*st.teams.length*1.5)} minutos en total.</p></div><div class="nums">${[4,6,8,10].map(i=>`<button data-a="ron" data-i="${i}" aria-pressed="${st.R===i}">${i}</button>`).join('')}</div></div>
-<div class="grupo"><div class="fila"><div><h2>Retos</h2><p>${st.sel.length?`${st.sel.length} de ${RETOS.length} elegidos.`:'Elige al menos uno.'}</p></div><button data-a="todos">${st.sel.length===RETOS.length?'Quitar todos':'Elegir todos'}</button></div><div class="chips">${RETOS.map((r,i)=>`<button data-a="reto" data-i="${i}" aria-pressed="${st.sel.includes(i)}">${r.n}</button>`).join('')}</div></div>
+<div class="two">${st.teams.length<4?'<button data-a="more">Agregar equipo</button>':''}${st.teams.length>2?'<button data-a="less">Quitar equipo</button>':''}</div></div>
+<div class="ajs">${ajuste('a-ron','Rondas',`${st.R}, unos ${Math.round(st.R*st.teams.length*1.5)} min`,`<p>Cada ronda es un reto distinto, de un minuto por equipo.</p><div class="nums">${[4,6,8,10].map(i=>`<button data-a="ron" data-i="${i}" aria-pressed="${st.R===i}">${i}</button>`).join('')}</div>`)}
+${ajuste('a-retos','Retos',st.sel.length?`${st.sel.length} de ${RETOS.length}`:'Elige uno',`<div class="chips">${RETOS.map((r,i)=>`<button data-a="reto" data-i="${i}" aria-pressed="${st.sel.includes(i)}">${r.n}</button>`).join('')}</div><button class="txt" data-a="todos">${st.sel.length===RETOS.length?'Quitar todos':'Elegir todos'}</button>`)}</div>
 ${arm==='n'?'<div class="nota">Si empiezan otra, se borra la partida pendiente.</div>':''}<button class="go" data-a="begin" ${st.sel.length?'':'disabled'}>${arm==='n'?'Sí, borrar la pendiente y empezar':'Empezar'}</button>`,
 ready:()=>`${tree()}<div class="c"><p>Ronda ${RD()+1}${!st.des?` de ${RONDAS()}`:`, desempate entre ${st.des.eq.map(i=>esc(st.teams[i])).join(' y ')}`}</p><h1>${M().n}</h1><p>${M().d}</p></div>${board()}<button class="go end" data-a="go">Le toca a ${esc(st.teams[T()])}</button><p class="c">Pásale el celular a quien dará las pistas.</p>`,
 play:()=>`<div class="top"><span>${esc(st.teams[T()])}</span><span class="big" id="sec">${Math.ceil(st.left)}</span></div><div id="time" class="t"><i style="width:${st.left/SEC*100}%"></i></div>
 <div class="card llena"><h2>${M().n}</h2><div class="big">${st.w.split('|')[0]}</div>${st.w.includes('|')&&M().r?`<div class="resp"><small>Respuesta, no la leas:</small>${st.w.split('|')[1]}</div>`:st.w.includes('|')?`<ul aria-label="Palabras prohibidas"><li>No puedes decir:</li>${st.w.split('|')[1].split(',').map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>
 <div class="ganadas" role="status" aria-label="${st.ok.length} aciertos">${bola(T()).repeat(Math.min(st.ok.length,7))}${st.ok.length>7?`<b>+${st.ok.length-7}</b>`:''}</div><div class="nums"><button style="min-height:70px" data-a="skip">Pasar</button><button class="go" style="flex:1.5" data-a="hit">¡Adivinada!</button></div>`,
 pausa:()=>`<div class="mid"><p>Turno en pausa</p><div class="big">${esc(st.teams[T()])}</div><p>Quedan ${Math.ceil(st.left)} segundos. Dale el celular a quien da las pistas.</p></div><button class="go" data-a="sigue">Seguir el turno</button>`,
-sum:()=>{const g=st.pts[T()]-(st.tp??st.pts[T()]-st.ok.length);return `${tree()}<div class="c"><h1>${g>0?`¡${g} ${g===1?PIEZA:PIEZA+'s'} más!`:'¡Se acabó el tiempo!'}</h1><p>${esc(st.teams[T()])}</p></div>${st.ok.length?`<p class="nota">Adivinadas: ${st.ok.join(', ')}</p>`:''}${st.no.length?`<p class="nota">Se quedaron: ${st.no.join(', ')}</p>`:''}
-<div class="nums"><button data-a="minus" ${st.pts[T()]>0?'':'disabled'}>Quitar 1 punto</button><button data-a="plus">Sumar 1 punto</button></div>${board()}<button class="go end" data-a="cont">Continuar</button>`},
-fin:()=>{const m=Math.max(...st.pts);return `${tree()}<div class="c"><h1>¡Gana ${esc(st.teams[st.pts.indexOf(m)])}!</h1><p>El árbol quedó con ${st.hung.length} ${st.hung.length===1?PIEZA:PIEZA+'s'}. ${NAV?'¡Feliz Navidad!':'¡Bien jugado!'}</p></div>${board()}<button class="go end" data-a="again">Jugar otra vez</button>`}};
+sum:()=>{const g=st.pts[T()]-(st.tp??st.pts[T()]-st.ok.length);return `${tree()}<div class="c"><h1>${g>0?`¡${g} ${g===1?PIEZA:PIEZA+'s'} más!`:'¡Se acabó el tiempo!'}</h1><p>${esc(st.teams[T()])}</p></div>${st.ok.length||st.no.length?`<div class="nota">${st.ok.length?`<p><b>Adivinadas:</b> ${st.ok.join(', ')}</p>`:''}${st.no.length?`<p><b>Se quedaron:</b> ${st.no.join(', ')}</p>`:''}</div>`:''}
+<div class="nums"><button data-a="minus" ${st.pts[T()]>0?'':'disabled'}>Quitar 1 punto</button><button data-a="plus">Sumar 1 punto</button></div><button class="go end" data-a="cont">Continuar</button>`},
+fin:()=>{const m=Math.max(...st.pts);return `${tree()}<div class="c"><h1>${st.pts.filter(p=>p===m).length>1?'¡Empate!':`¡Gana ${esc(st.teams[st.pts.indexOf(m)])}!`}</h1><p>El árbol quedó con ${st.hung.length} ${st.hung.length===1?PIEZA:PIEZA+'s'}. ${NAV?'¡Feliz Navidad!':'¡Bien jugado!'}</p></div>${board()}<button class="go end" data-a="again">Jugar otra vez</button>`}};
 const ajustes=()=>guarda('arbol-ajustes',{teams:st.teams,used:st.used,sel:st.sel,R:st.R});
 let antes='',cambio=0;
-function draw(){app.className=st.v==='home'?'inicio':'v-'+st.v;app.innerHTML=V[st.v]();if(st.v!==antes){scrollTo(0,0);cambio=Date.now()}antes=st.v;if(st.v!=='home'){guardaPartida('arbol',st.v==='fin'?null:st);ajustes()}}
+function draw(){app.className=st.v==='home'?'inicio':'v-'+st.v;app.innerHTML=V[st.v]();if(st.v!==antes){scrollTo(0,0);cambio=Date.now()}antes=st.v;if(st.v!=='home'){guardaPartida('arbol',st.v==='fin'?null:st);ajustes()}ui.final?.(/^(home|fin)$/.test(st.v)?null:()=>{clearInterval(tick);st.v='fin';draw()},'Gana el equipo que lleve más puntos hasta ahora.')}
 function names(){st.teams=st.teams.map((n,i)=>document.getElementById('team'+i)?.value.trim()??n)}
 function run(){clearInterval(tick);let p=performance.now();tick=setInterval(()=>{const n=performance.now(),b=Math.ceil(st.left);st.left-=Math.min(.5,(n-p)/1000);p=n;const c=Math.ceil(st.left);if(c!==b)guardaPartida('arbol',st);
 if(st.left<=0){clearInterval(tick);st.no.push(st.w.split('|')[0]);st.v='sum';[440,330,220].forEach((f,i)=>beep(f,.3,i*.18));vibra(400);lastTap=Date.now()+500;draw();return}

@@ -1,4 +1,4 @@
-import {viva,guarda,cambiaSonido,estaMudo,despierta,modo,navidad,cambiaModo} from './util.js';
+import {viva,guarda,cierraAjustes,cambiaSonido,estaMudo,despierta,modo,navidad,cambiaModo} from './util.js';
 const JUEGOS={
   arbol:{n:()=>'El árbol de la familia',d:'Describe, actúa, dibuja y más retos. De 2 a 4 equipos.',img:()=>navidad()?'arbol':'arbol-verde',color:()=>navidad()?'#b3122c':'#b9480f',carga:()=>import('./arbol.js')},
   duende:{n:()=>navidad()?'El duende impostor':'El impostor',d:'Uno no sabe la palabra. De 3 a 12 personas.',img:()=>navidad()?'duende':'impostor',color:()=>'#1c46b8',carga:()=>import('./duende.js')},
@@ -20,11 +20,17 @@ async function juego(k){
   const yo=++turno,j=JUEGOS[k];let m;
   try{m=await j.carga()}catch(e){if(yo===turno){raiz.innerHTML='<main><div class="mid"><div class="big">No se pudo abrir el juego</div><p>Conéctate a internet una vez para terminar de descargarlo.</p></div><button class="go">Volver a los juegos</button></main>';raiz.querySelector('button').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);location.reload()}}return}
   if(yo!==turno)return;
-  raiz.innerHTML=`<nav class="barra"><button id="atras" aria-label="Volver a los juegos">${svg('atras')}</button><button id="sonido"></button></nav><main></main>`;
+  raiz.innerHTML=`<nav class="barra"><button id="atras" aria-label="Volver a los juegos">${svg('atras')}</button><div><button id="final" hidden>Terminar</button><button id="sonido"></button></div></nav><main></main><dialog id="cierre" aria-labelledby="cierre-t"><h2 id="cierre-t">¿Terminar la partida?</h2><p></p><button class="go" value="fin"></button><button value="extra"></button><button class="txt" value="no">Seguir jugando</button></dialog>`;
+  /* cada juego dice en cada pantalla si se puede terminar, qué pasa y, si hay, otra salida */
+  const bf=document.getElementById('final'),dlg=document.getElementById('cierre'),[si,otra,no]=dlg.querySelectorAll('button');let fin=null;
+  const ui={final(f,txt='',extra=null){fin=f&&{f,txt,extra};bf.hidden=!f;if(!f&&dlg.open)dlg.close()}};
+  bf.onclick=()=>{if(!fin)return;dlg.querySelector('p').textContent=fin.txt;si.textContent='Ir al final';otra.hidden=!fin.extra;otra.textContent=fin.extra?.t||'';dlg.showModal()};
+  si.onclick=()=>{const x=fin;dlg.close();x?.f()};otra.onclick=()=>{const x=fin;dlg.close();x?.extra?.f()};no.onclick=()=>dlg.close();
+  dlg.onclick=e=>{if(e.target===dlg)dlg.close()};cierraAjustes();
   const s=document.getElementById('sonido'),pon=()=>{s.innerHTML=svg(estaMudo()?'mudo':'son');s.setAttribute('aria-label',estaMudo()?'Activar sonido':'Silenciar')};
   pon();s.onclick=()=>{cambiaSonido();pon()};
   document.getElementById('atras').onclick=()=>{if(desdePortada)history.back();else{history.replaceState(null,'',location.pathname+location.search);pinta()}};
-  const abre=()=>m.mount(raiz.querySelector('main'));
+  const abre=()=>m.mount(raiz.querySelector('main'),ui);
   /* si unos ajustes guardados están dañados, se descartan en vez de dejar la pantalla en blanco */
   try{salir=abre()}catch(e){guarda(k,null);guarda(k+'-ajustes',null);salir=abre()}
   despierta(true);

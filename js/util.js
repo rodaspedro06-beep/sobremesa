@@ -58,3 +58,9 @@ const deTemporada=()=>{const d=new Date(),m=d.getMonth();return m===11||m===0&&d
 export const modo=()=>lee('modo')||deTemporada();
 export const navidad=()=>modo()==='navidad';
 export const cambiaModo=m=>guarda('modo',m);
+
+// Ajustes plegables de la pantalla de inicio: cada fila muestra su valor y se abre al tocarla
+const abiertos=new Set();
+export const ajuste=(id,t,valor,cuerpo)=>`<details class="aj" data-aj="${id}" ${abiertos.has(id)?'open':''}><summary><span>${t}</span><em>${valor}</em></summary><div>${cuerpo}</div></details>`;
+export const cierraAjustes=()=>abiertos.clear();
+if(typeof document!=='undefined')document.addEventListener('toggle',e=>{const k=e.target.dataset?.aj;if(k&&e.target.isConnected)e.target.open?abiertos.add(k):abiertos.delete(k)},true);
