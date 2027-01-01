@@ -117,7 +117,7 @@ h1+p,.big+p,.big+h2{margin-top:8px}p+h1,p+.big{margin-top:4px}.mid h1+p,.mid .bi
 body.siempre{--baya:#b9480f}
 body.siempre:not(.duende):not(.concurso){--bg:#b9480f;--hondo:#883207;--tono:#a83f0a}
 .banda.arbol{--bg:var(--baya)}
-#portada{grid-template-rows:auto auto repeat(4,minmax(150px,1fr))}
+#portada{overflow-x:clip;grid-template-rows:auto auto repeat(4,minmax(150px,1fr))}
 #modo{display:flex;gap:4px;margin:4px 20px 10px;padding:4px;border-radius:18px;background:#0003}#modo button{flex:1;min-height:44px;background:none}#modo [aria-pressed=true]{background:var(--crema)}
 @media(min-width:820px){#portada{grid-template-rows:auto auto 1fr}#modo{grid-column:1/-1;margin-inline:36px;width:340px}}
 .fila{display:flex;align-items:center;justify-content:space-between;gap:10px}.fila button{min-height:44px;flex:none;font-size:15px}
