@@ -2,6 +2,7 @@ import {cambiaSonido,estaMudo,despierta,modo,navidad,cambiaModo} from './util.js
 const JUEGOS={
   arbol:{n:()=>'El árbol de la familia',d:'Describe, actúa, dibuja y más retos. De 2 a 4 equipos.',img:()=>navidad()?'arbol':'arbol-verde',color:()=>navidad()?'#b3122c':'#b9480f',carga:()=>import('./arbol.js')},
   duende:{n:()=>navidad()?'El duende impostor':'El impostor',d:'Uno no sabe la palabra. De 3 a 12 personas.',img:()=>navidad()?'duende':'impostor',color:()=>'#1c46b8',carga:()=>import('./duende.js')},
+  infiltrados:{n:()=>'Los infiltrados',d:'Agentes contra traidores. De 5 a 10 personas, ideal para 7.',img:()=>'agente',color:()=>'#6b2160',carga:()=>import('./infiltrados.js')},
   concurso:{n:()=>'Noche de concurso',d:'Trivia por turnos o en tablero. De 2 a 5 equipos.',img:()=>'concurso',color:()=>'#00646d',carga:()=>import('./concurso.js')}};
 const raiz=document.getElementById('raiz'),aviso=document.getElementById('aviso'),tema=document.querySelector('meta[name=theme-color]');
 const ico={atras:'<path d="M15 5l-7 7 7 7"/>',son:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9q3 3 0 6M18.5 6q6 6 0 12"/>',mudo:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16.5 9.5l5 5M21.5 9.5l-5 5"/>'};

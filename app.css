@@ -26,7 +26,7 @@ input{width:100%;height:50px;border:0;border-radius:14px;padding:0 14px;backgrou
 input:focus{outline:3px solid var(--oro);outline-offset:0}input::placeholder{color:#7b6660;opacity:1}
 
 /* portada */
-#portada{min-height:100dvh;display:grid;grid-template-rows:auto repeat(3,minmax(196px,1fr));background:var(--baya)}
+#portada{min-height:100dvh;display:grid;grid-template-rows:auto repeat(4,minmax(158px,1fr));background:var(--baya)}
 #portada header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(var(--pt) + 16px) 20px 6px}
 #portada header button{background:var(--crema);color:var(--tinta);min-height:44px;flex:none}
 .banda{position:relative;display:flex;align-items:center;text-decoration:none;background:var(--bg);padding:14px 20px;isolation:isolate}
@@ -37,7 +37,7 @@ input:focus{outline:3px solid var(--oro);outline-offset:0}input::placeholder{col
 .banda.concurso img{width:57%;right:-2%;height:106%;bottom:6px}
 .banda:last-child{padding-bottom:calc(14px + var(--pb))}
 .banda:active img{transform:scale(.96)}
-@media(min-width:820px){#portada{grid-template:auto 1fr/repeat(3,1fr)}#portada header{grid-column:1/-1;padding-inline:36px}.banda{flex-direction:column-reverse;justify-content:flex-start;align-items:flex-start;padding:0 36px 44px}.banda div{width:100%}.banda img,.banda.concurso img{position:static;width:100%;height:58vh}}
+@media(min-width:820px){#portada{grid-template:auto 1fr/repeat(4,1fr)}#portada header{grid-column:1/-1;padding-inline:36px}.banda{flex-direction:column-reverse;justify-content:flex-start;align-items:flex-start;padding:0 36px 44px}.banda div{width:100%}.banda img,.banda.concurso img{position:static;width:100%;height:58vh}}
 
 /* marco de los juegos */
 .barra{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--pt) + 6px) 8px 0;max-width:600px;margin:auto}
@@ -111,13 +111,13 @@ h1+p,.big+p,.big+h2{margin-top:8px}p+h1,p+.big{margin-top:4px}.mid h1+p,.mid .bi
 @media(max-height:680px){.heroe{height:34vh}.arbol3d{height:34vh}.card.llena{min-height:210px}}
 @media(min-width:820px){.banda p{min-height:2.7em}}
 .ladron{background:var(--c);color:var(--tinta);min-height:58px;font-size:19px;overflow-wrap:anywhere}.ladron:last-child:nth-child(odd){grid-column:1/-1}
-.arbol #aviso,.duende #aviso,.concurso #aviso{display:none}
+.arbol #aviso,.infiltrados #aviso,.duende #aviso,.concurso #aviso{display:none}
 
 /* modo Todo el año: el rojo navideño pasa a naranja quemado */
 body.siempre{--baya:#b9480f}
 body.siempre:not(.duende):not(.concurso){--bg:#b9480f;--hondo:#883207;--tono:#a83f0a}
 .banda.arbol{--bg:var(--baya)}
-#portada{grid-template-rows:auto auto repeat(3,minmax(190px,1fr))}
+#portada{grid-template-rows:auto auto repeat(4,minmax(150px,1fr))}
 #modo{display:flex;gap:4px;margin:4px 20px 10px;padding:4px;border-radius:18px;background:#0003}#modo button{flex:1;min-height:44px;background:none}#modo [aria-pressed=true]{background:var(--crema)}
 @media(min-width:820px){#portada{grid-template-rows:auto auto 1fr}#modo{grid-column:1/-1;margin-inline:36px;width:340px}}
 .fila{display:flex;align-items:center;justify-content:space-between;gap:10px}.fila button{min-height:44px;flex:none;font-size:15px}
@@ -150,3 +150,17 @@ main:not(.inicio)>.go.end,.v-rob .grupo.end{position:sticky;bottom:calc(10px + v
 main:not(.inicio)>.go.end{box-shadow:0 6px 0 var(--oro2),0 0 0 10px var(--bg)}
 main:not(.inicio)>.go.end:active{box-shadow:0 1px 0 var(--oro2),0 0 0 10px var(--bg)}
 .v-rob .grupo.end{background:var(--bg);box-shadow:0 0 0 10px var(--bg)}
+
+/* Los infiltrados */
+.infiltrados{--bg:#6b2160;--hondo:#48103f;--tono:#6b2160}
+summary{font-weight:750;cursor:pointer;min-height:28px}.nota ol{margin:8px 0 2px;padding-left:22px;display:grid;gap:8px}.nota p{margin-top:6px}
+.mis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;justify-items:center;align-items:start;text-align:center;min-height:66px;flex:none}
+.mis b{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--hondo);font-size:20px;font-weight:850;margin:3px auto}
+.mis small{display:block;font-size:13px;line-height:1.1}
+.mis .hoy b{box-shadow:0 0 0 3px var(--oro)}.mis .bien b{background:#1f8a4e}.mis .mal b{background:#d3323c}
+.dec{min-height:120px!important;background:var(--crema);color:var(--tinta);font:400 26px/1 Bagel,Onest,sans-serif;border-radius:20px}
+.cartas{display:flex;justify-content:center;gap:8px;margin-top:6px}.cartas div{flex:1;max-width:88px;aspect-ratio:3/4.3;border-radius:15px;display:grid;place-content:center;justify-items:center;gap:5px;font-size:13px;font-weight:750;color:#fff;animation:voltea .45s cubic-bezier(.3,1.3,.5,1) backwards}
+.cartas b{font-size:36px;line-height:1}.cartas .bien{background:#1f8a4e}.cartas .mal{background:#d3323c}
+@keyframes voltea{from{transform:rotateY(90deg) scale(.8);opacity:0}}
+.tarde{animation:sale .3s backwards}@keyframes sale{from{opacity:0}}
+.score small{display:block;font-size:13px;font-weight:500}.score.malo{box-shadow:inset 0 0 0 2px #ff7b83}

@@ -1,6 +1,6 @@
 {
   "id": "./", "name": "Sobremesa: juegos en familia", "short_name": "Sobremesa",
-  "description": "Tres juegos para la familia con un solo celular, también sin internet.",
+  "description": "Cuatro juegos para la familia con un solo celular, también sin internet.",
   "lang": "es", "dir": "ltr", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
   "background_color": "#b3122c", "theme_color": "#b3122c", "categories": ["games", "entertainment"],
   "icons": [
@@ -11,10 +11,11 @@
   "shortcuts": [
     {"name": "El árbol de la familia", "url": "./#arbol"},
     {"name": "El impostor", "url": "./#duende"},
+    {"name": "Los infiltrados", "url": "./#infiltrados"},
     {"name": "Noche de concurso", "url": "./#concurso"}
   ],
   "screenshots": [
-    {"src": "iconos/captura-1.png", "sizes": "780x1560", "type": "image/png", "form_factor": "narrow", "label": "Los tres juegos"},
+    {"src": "iconos/captura-1.png", "sizes": "780x1560", "type": "image/png", "form_factor": "narrow", "label": "Los juegos"},
     {"src": "iconos/captura-2.png", "sizes": "780x1560", "type": "image/png", "form_factor": "narrow", "label": "El tablero del concurso"}
   ]
 }
