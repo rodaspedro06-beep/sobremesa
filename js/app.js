@@ -1,4 +1,4 @@
-import {cambiaSonido,estaMudo,despierta,modo,navidad,cambiaModo} from './util.js';
+import {viva,guarda,cambiaSonido,estaMudo,despierta,modo,navidad,cambiaModo} from './util.js';
 const JUEGOS={
   arbol:{n:()=>'El árbol de la familia',d:'Describe, actúa, dibuja y más retos. De 2 a 4 equipos.',img:()=>navidad()?'arbol':'arbol-verde',color:()=>navidad()?'#b3122c':'#b9480f',carga:()=>import('./arbol.js')},
   duende:{n:()=>navidad()?'El duende impostor':'El impostor',d:'Uno no sabe la palabra. De 3 a 12 personas.',img:()=>navidad()?'duende':'impostor',color:()=>'#1c46b8',carga:()=>import('./duende.js')},
@@ -10,7 +10,7 @@ const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg>`;
 let salir=null,desdePortada=false,instalar=null,turno=0;
 
 function portada(){
-  raiz.innerHTML=`<div id="portada"><header><h1>Sobremesa</h1>${instalar?'<button id="instalar">Instalar</button>':''}</header><div id="modo" role="group" aria-label="Modo de juego"><button data-m="navidad" aria-pressed="${navidad()}">Navidad</button><button data-m="siempre" aria-pressed="${!navidad()}">Todo el año</button></div>${Object.entries(JUEGOS).map(([k,j])=>`<a class="banda ${k}" href="#${k}"><div><h2>${j.n()}</h2><p>${j.d}</p></div><img src="img/${j.img()}.webp" alt=""></a>`).join('')}</div>`;
+  raiz.innerHTML=`<div id="portada"><header><h1>Sobremesa</h1>${instalar?'<button id="instalar">Instalar</button>':''}</header><div id="modo" role="group" aria-label="Modo de juego"><button data-m="navidad" aria-pressed="${navidad()}">Navidad</button><button data-m="siempre" aria-pressed="${!navidad()}">Todo el año</button></div>${Object.entries(JUEGOS).map(([k,j])=>`<a class="banda ${k}" href="#${k}"><div><h2>${j.n()}</h2>${viva(k)?'<span class="sigue">Partida pendiente</span>':''}<p>${j.d}</p></div><img src="img/${j.img()}.webp" alt=""></a>`).join('')}</div>`;
   for(const b of document.querySelectorAll('#modo button'))b.onclick=()=>{cambiaModo(b.dataset.m);desdePortada=true;pinta()};
   document.getElementById('instalar')?.addEventListener('click',async()=>{const p=instalar;instalar=null;p.prompt();await p.userChoice;pinta()});
 }
@@ -22,7 +22,10 @@ async function juego(k){
   const s=document.getElementById('sonido'),pon=()=>{s.innerHTML=svg(estaMudo()?'mudo':'son');s.setAttribute('aria-label',estaMudo()?'Activar sonido':'Silenciar')};
   pon();s.onclick=()=>{cambiaSonido();pon()};
   document.getElementById('atras').onclick=()=>{if(desdePortada)history.back();else{history.replaceState(null,'',location.pathname+location.search);pinta()}};
-  salir=m.mount(raiz.querySelector('main'));despierta(true);
+  const abre=()=>m.mount(raiz.querySelector('main'));
+  /* si unos ajustes guardados están dañados, se descartan en vez de dejar la pantalla en blanco */
+  try{salir=abre()}catch(e){guarda(k,null);guarda(k+'-ajustes',null);salir=abre()}
+  despierta(true);
 }
 async function ruta(){
   const k=location.hash.slice(1),j=JUEGOS[k];

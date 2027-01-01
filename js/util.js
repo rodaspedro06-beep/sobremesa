@@ -1,11 +1,20 @@
-// Utilidades compartidas por los tres juegos
+// Utilidades compartidas por los juegos
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 export const rnd=n=>Math.random()*n|0;
 export const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 
-// Guardado local. Si el navegador lo bloquea, el juego sigue en memoria
-export const lee=(k,d=null)=>{try{return JSON.parse(localStorage.getItem('sobremesa-'+k))??d}catch(e){return d}};
-export const guarda=(k,v)=>{try{v===null?localStorage.removeItem('sobremesa-'+k):localStorage.setItem('sobremesa-'+k,JSON.stringify(v))}catch(e){}};
+// Guardado local. Si el navegador lo bloquea o se llena, se guarda en memoria mientras la app siga abierta
+const mem={};
+export const lee=(k,d=null)=>{try{return JSON.parse(k in mem?mem[k]:localStorage.getItem('sobremesa-'+k))??d}catch(e){return d}};
+export const guarda=(k,v)=>{const s=JSON.stringify(v);try{v===null?localStorage.removeItem('sobremesa-'+k):localStorage.setItem('sobremesa-'+k,s);delete mem[k]}catch(e){mem[k]=s}};
+
+// Partidas pendientes. viva(): la que quedó a medias; las terminadas solo conservan el marcador
+export const guardaPartida=(k,s)=>guarda(k,s&&{...s,ts:Date.now()});
+export const viva=k=>{const s=lee(k);return s?.v&&!/^(home|end|fin)$/.test(s.v)?s:null};
+const hace=t=>{if(!t)return '';const m=Math.round((Date.now()-t)/6e4),p=(n,u)=>` Guardada hace ${n} ${u}${n>1?'s':''}.`;return m<2?' Guardada hace un momento.':m<60?p(m,'minuto'):m<1440?p(Math.round(m/60),'hora'):p(Math.round(m/1440),'día')};
+/* arm: 'b' si ya tocaron Borrar una vez, 'x' si la partida guardada no se pudo abrir */
+export const pendiente=(k,txt,arm)=>{const s=lee(k);if(arm==='x')return '<div class="nota">La partida guardada estaba dañada y no se pudo abrir. Empiecen una nueva.</div>';if(!s?.v)return '';
+let t='';try{t=txt(s)}catch(e){}const v=viva(k);return `<div class="pend"><div><h2>${v?'Tienen una partida pendiente':'Última partida'}</h2><p>${t}${hace(s.ts)}</p></div><div class="two"><button data-a="borra">${arm==='b'?'¿Seguro? Borrar':'Borrar'}</button><button class="go" data-a="resume">${v?'Continuar':'Ver marcador'}</button></div></div>`};
 
 let ac,mudo=lee('mudo',false);
 export const estaMudo=()=>mudo;

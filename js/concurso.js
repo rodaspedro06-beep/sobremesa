@@ -1,15 +1,15 @@
-import {esc,rnd,mix,lee,guarda,beep,vibra,render,nombres,navidad} from './util.js';
+import {esc,rnd,mix,lee,guarda,guardaPartida,viva,pendiente,beep,vibra,render,nombres,navidad} from './util.js';
 import {BANK,DIF,DN,MIX,PRO,FIN,CATS} from './preguntas.js';
 
 export function mount(app){
 const COL=['#ffc22e','#ff7d5e','#39c08a','#4aa3ef','#ef7fc6'],VAL=[100,200,300,400,500];
 const Q=id=>{const [c,l]=id.split('-'),x=BANK[CATS[c]][l].split('|');return{c:CATS[c],d:DN[DIF[CATS[c]][l]],q:x[0],a:x[1],o:x.slice(1)}};
-let st={v:'home',mode:'a',n:['','',''],pts:[],used:[],fu:[],T:0,life:[],cur:null,bd:null,bets:[],fi:0,ok:[],diff:3,sel:PRO.map(c=>CATS.indexOf(c))},tick,lastV='',tapAt=0;
+let st={v:'home',mode:'a',n:['','',''],pts:[],used:[],fu:[],T:0,life:[],cur:null,bd:null,bets:[],fi:0,ok:[],diff:3,sel:PRO.map(c=>CATS.indexOf(c))},tick,lastV='',tapAt=0,arm='';
 /* fuera de Navidad, esa categoría y su pregunta final no salen */
-const NAV=navidad(),iN=CATS.indexOf('Navidad'),S=()=>NAV?st.sel:st.sel.filter(c=>c!==iN),FI=FIN.map((_,i)=>i).filter(i=>NAV||!FIN[i].startsWith('Navidad'));
+const NAV=navidad(),iN=CATS.indexOf('Navidad'),S=()=>st.nav??NAV?st.sel:st.sel.filter(c=>c!==iN),FI=FIN.map((_,i)=>i).filter(i=>NAV||!FIN[i].startsWith('Navidad'));
 const N=()=>st.n.length,nm=i=>esc(st.n[i]),fmt=x=>x<0?'−'+-x:String(x);
 const yes=()=>[523,659,784,1046].forEach((f,i)=>beep(f,.25,i*.09)),nop=()=>[196,147].forEach((f,i)=>beep(f,.35,i*.2,'square'));
-function save(){st.used=[...new Set(st.used)];guarda('concurso-ajustes',{used:st.used,fu:st.fu,n:st.v==='home'?st.n:lee('concurso-ajustes',{}).n,sel:st.sel,diff:st.diff,nt:st.nt,pr:st.pr,bt2:st.bt2,mode:st.mode});if(st.v!=='home')guarda('concurso',st.v==='end'?null:st)}
+function save(){st.used=[...new Set(st.used)];guarda('concurso-ajustes',{used:st.used,fu:st.fu,n:st.v==='home'?st.n:lee('concurso-ajustes',{}).n,sel:st.sel,diff:st.diff,nt:st.nt,pr:st.pr,bt2:st.bt2,mode:st.mode});if(st.v!=='home')guardaPartida('concurso',st.v==='end'?null:st)}
 /* elige una pregunta sin usar de la categoría c y dificultad d; si se agotan, las recicla */
 function pickQ(c,d,not=[]){const dif=x=>DIF[CATS[c]][x.split('-')[1]],gu=st.gu||[],all=BANK[CATS[c]].map((_,l)=>c+'-'+l).filter(x=>!not.includes(x)),dist=x=>Math.abs(dif(x)-d);
 const mejor=a=>{const m=Math.min(...a.map(dist));return a.filter(x=>dist(x)===m)},libre=x=>!st.used.includes(x),nueva=x=>!gu.includes(x),en=all.filter(x=>dif(x)===d);
@@ -42,12 +42,13 @@ const tbtn=()=>`<button data-a="tm">${st.nt?'Sin tiempo. Tocar para poner reloj'
 const bar=m=>st.nt?'':`<div class="t"><i id="tb" data-m="${m}" style="width:${st.cur.left/m*100}%"></i></div>`;
 const opts=(on)=>{const u=st.cur,a=Q(u.id).a;return `<div class="op">${u.o.map((x,i)=>`<button data-a="ans" data-i="${i}" class="${st.v==='res'&&x===a?'ok':u.bad.includes(x)?'no':u.hid.includes(x)?'hid':''}" ${on&&!u.hid.includes(x)&&!u.bad.includes(x)?'':'disabled'}>${x}</button>`).join('')}</div>`};
 const visibles=()=>[...PRO,...CATS.filter(c=>!PRO.includes(c))].map(c=>CATS.indexOf(c)).filter(i=>NAV||i!==iN);
+const resumen=s=>`${s.mode==='a'?`El reto, ronda ${Math.min(5,Math.floor(s.T/(s.n.length*(s.pr||1)))+1)} de 5`:`El tablero, quedan ${s.bd?25-s.bd.done.length:25} casillas`}. ${s.n.map((n,i)=>esc(n)+': '+fmt(s.pts[i])).join(', ')}.`;
 const V={
-home:()=>{const sv=lee('concurso');return `${render('concurso','Escenario de concurso con tres atriles')}<h1>Noche de concurso</h1><div class="two"><button class="mode" data-a="ma" aria-pressed="${st.mode==='a'}"><b>El reto</b><span>Opción múltiple por turnos, con comodines. Si fallan, otro equipo puede robarla.</span></button><button class="mode" data-a="mb" aria-pressed="${st.mode==='b'}"><b>El tablero</b><span>Elijan categoría y valor. Contesta quien toque primero su botón.</span></button></div>
+home:()=>{return `${render('concurso','Escenario de concurso con tres atriles')}<h1>Noche de concurso</h1>${pendiente('concurso',resumen,arm)}<div class="two"><button class="mode" data-a="ma" aria-pressed="${st.mode==='a'}"><b>El reto</b><span>Opción múltiple por turnos, con comodines. Si fallan, otro equipo puede robarla.</span></button><button class="mode" data-a="mb" aria-pressed="${st.mode==='b'}"><b>El tablero</b><span>Elijan categoría y valor. Contesta quien toque primero su botón.</span></button></div>
 <div class="grupo"><div><h2>Equipos</h2><p>Puede ser una persona por equipo.</p></div><div class="two">${st.n.map((n,i)=>`<label class="tm" style="--c:${COL[i]}"><i></i><input id="n${i}" maxlength="14" value="${esc(n)}" placeholder="Equipo ${i+1}" aria-label="Nombre del equipo ${i+1}" autocomplete="off"></label>`).join('')}</div><div class="two"><button data-a="add" ${N()>4?'disabled':''}>Agregar equipo</button><button data-a="less" ${N()<3?'disabled':''}>Quitar equipo</button></div></div><div class="grupo"><h2>Dificultad</h2><div class="two">${['Fácil','Media','Difícil','Mixta, de fácil a difícil'].map((t,i)=>`<button data-a="df" data-i="${i}" aria-pressed="${st.diff===i}">${t}</button>`).join('')}</div></div><div class="grupo"><h2>Tiempo</h2><div class="two"><button data-a="tm" data-i="0" aria-pressed="${!st.nt}">Con reloj</button><button data-a="tm" data-i="1" aria-pressed="${!!st.nt}">Sin tiempo</button></div>
 </div>${st.mode==='a'?`<div class="grupo"><div><h2>Preguntas por ronda para cada equipo</h2><p>Son 5 rondas: ${N()*5*PR()} preguntas en total.${short()?' Con estas categorías y dificultad no alcanzan sin repetir: elige más categorías o la mixta.':''}</p></div><div class="nums">${[1,2,3,4,5].map(i=>`<button data-a="pr" data-i="${i}" aria-pressed="${PR()===i}">${i}</button>`).join('')}</div></div>`:`<div class="grupo"><div><h2>Tableros por partida</h2><p>${(st.bt2||1)*25} preguntas en total. Cada tablero trae más puntos que el anterior.</p></div><div class="nums">${[1,2,3].map(i=>`<button data-a="bn" data-i="${i}" aria-pressed="${(st.bt2||1)===i}">${i}</button>`).join('')}</div></div>`}
 <div class="grupo"><div class="fila"><div><h2>Categorías</h2><p>${S().length<5?`Elige al menos 5. Faltan ${5-S().length}.`:`${S().length} elegidas.${st.mode==='b'&&S().length>5?' En cada tablero salen 5.':''}`}</p></div><button data-a="todas">${S().length===visibles().length?'Quitar todas':'Elegir todas'}</button></div><div class="chips">${visibles().map(i=>`<button data-a="ct" data-i="${i}" aria-pressed="${st.sel.includes(i)}">${CATS[i]}</button>`).join('')}</div></div>
-${sv?'<button data-a="resume">Continuar la partida pendiente</button>':''}<button class="go end" data-a="begin" ${S().length<5?'disabled':''}>¡Al aire!</button>`},
+${arm==='n'?'<div class="nota">Si empiezan otra, se borra la partida pendiente.</div>':''}<button class="go end" data-a="begin" ${S().length<5?'disabled':''}>${arm==='n'?'Sí, borrar la pendiente y empezar':'¡Al aire!'}</button>`},
 turn:()=>{const u=st.cur,l=st.life[who()];return `${scs(who())}<div class="mid"><p>Ronda ${lvl()+1} de 5${PR()>1?`, pregunta ${Math.floor(st.T/N())%PR()+1} de ${PR()}`:''}. Turno de</p><div class="big">${nm(who())}</div><h2>${Q(u.id).c} por ${VAL[lvl()]*(u.dbl?2:1)}</h2><p>Pregunta ${Q(u.id).d}</p></div><button data-a="dbl" aria-pressed="${u.dbl}" ${l.dbl||u.dbl?'':'disabled'}>${l.dbl||u.dbl?`Comodín doble: vale ${VAL[lvl()]*2}, pero si fallan pierden ${VAL[lvl()]}`:'Ya usaron el comodín doble'}</button>${tbtn()}<button class="go" data-a="show">Ver la pregunta</button>`},
 q:()=>{const u=st.cur,l=st.life[who()];return `${scs(who())}${bar(30)}<div class="card"><small>${Q(u.id).c}, ${Q(u.id).d}, ${worth()} puntos</small><h2>${Q(u.id).q}</h2></div>${opts(true)}<div class="two end"><button data-a="half" ${l.half&&!u.hid.length?'':'disabled'}>Quitar dos${l.half>1?' ('+l.half+')':''}</button><button data-a="swap" ${l.swap?'':'disabled'}>Cambiar pregunta${l.swap>1?' ('+l.swap+')':''}</button></div>`},
 pausa:()=>`<div class="mid"><p>Juego en pausa</p><div class="big">${nm(st.pv==='q'?who():st.pv==='steal'?st.cur.steal:st.cur.b)}</div><p>Quedan ${Math.ceil(st.cur.left)} segundos para contestar.</p></div><button class="go" data-a="sigue">Seguir</button>`,
@@ -71,10 +72,11 @@ function names(){st.n=st.n.map((n,i)=>document.getElementById('n'+i)?.value.trim
 function clock(){clearInterval(tick);if(st.nt||!/^(q|steal|talk)$/.test(st.v))return;let p=performance.now();tick=setInterval(()=>{const n=performance.now(),u=st.cur,b=Math.ceil(u.left);u.left-=Math.min(.6,(n-p)/1000);p=n;const e=document.getElementById('tb');if(!e)return clearInterval(tick);e.style.width=Math.max(0,u.left/e.dataset.m*100)+'%';if(Math.ceil(u.left)!==b&&u.left<5&&u.left>0)beep(880,.07);
 if(u.left<=0){clearInterval(tick);if(st.v==='talk'){nop();st.v=u.sor||u.rb?'judge':'peek'}else fail();draw();tapAt=Date.now()+300}},100)}
 function draw(){app.className=st.v==='home'?'inicio':'v-'+st.v;app.innerHTML=V[st.v]();const k=st.v+st.T+st.fi;if(k!==lastV){scrollTo(0,0);lastV=k;tapAt=Date.now()}clock();save()}
-function start(){st.pts=st.n.map(()=>0);st.life=st.n.map(()=>{const k=st.mode==='a'&&PR()>2?2:1;return{half:k,swap:k,dbl:k}});st.T=0;st.seen=[];st.gu=[];st.bn=0;if(st.mode==='a')nextA();else newBoard();yes()}
+function start(){st.nav=NAV;st.pts=st.n.map(()=>0);st.life=st.n.map(()=>{const k=st.mode==='a'&&PR()>2?2:1;return{half:k,swap:k,dbl:k}});st.T=0;st.seen=[];st.gu=[];st.bn=0;if(st.mode==='a')nextA();else newBoard();yes()}
 const A={todas(){names();st.sel=S().length===visibles().length?[]:visibles()},sigue(){st.v=st.pv},robno(){const u=st.cur;if(st.mode==='a'){u.res='no';st.v='res'}else{u.b=-1;u.nr=1;st.v='judge'}},peek(){st.v='judge'},robi(b){roba(+b.dataset.i)},pr(b){names();st.pr=+b.dataset.i},bn(b){names();st.bt2=+b.dataset.i},tm(b){if(st.v==='home')names();st.nt=b.dataset.i?+b.dataset.i:st.nt?0:1},df(b){names();st.diff=+b.dataset.i},ct(b){names();const i=+b.dataset.i,k=st.sel.indexOf(i);k<0?st.sel.push(i):st.sel.splice(k,1)},ma(){names();st.mode='a'},mb(){names();st.mode='b'},add(){names();st.n.push('')},less(){names();st.n.pop()},
-begin(){names();save();st.n=nombres(st.n,'Equipo');start()},again(){start()},home(){st.v='home'},
-resume(){const s=lee('concurso');if(s?.pts?.length)st=safe(s)},
+borra(){names();if(arm!=='b'){arm='b';tapAt=Date.now();return}arm='';guarda('concurso',null)},
+begin(){names();if(viva('concurso')&&arm!=='n'){arm='n';tapAt=Date.now();return}arm='';save();st.n=nombres(st.n,'Equipo');start()},again(){start()},home(){st.nav=undefined;st.v='home'},
+resume(){const s=lee('concurso'),b=st;arm='';try{if(!s?.v)throw 0;st=safe(s);V[st.v]()}catch(e){guarda('concurso',null);st=b;st.v='home';arm='x'}},
 dbl(){const u=st.cur,l=st.life[who()];u.dbl=!u.dbl;l.dbl+=u.dbl?-1:1},show(){st.v='q'},
 half(){const u=st.cur;st.life[who()].half--;u.hid=mix(u.o.filter(x=>x!==Q(u.id).a)).slice(0,2)},swap(){const u=st.cur;st.life[who()].swap--;u.id=take(lvl());u.o=mix(Q(u.id).o);u.hid=[];u.bad=[];u.left=30},
 ans(b){const u=st.cur,x=u.o[+b.dataset.i];if(x===Q(u.id).a){st.pts[contesta()]+=worth();u.res='ok';st.v='res';yes()}else fail(x)},nada(){fail()},nextA(){st.T++;nextA()},
@@ -86,12 +88,20 @@ betok(){st.bets.push(st.bt);st.fi++;st.v=st.fi>=N()?'fq':'gate'},fsee(){st.v='fj
 crown(){st.bets.forEach((x,i)=>st.pts[i]+=st.ok.includes(i)?x:-x);st.v='end';yes()}};
 /* al salir con el reloj corriendo, la pregunta se oculta y el tiempo se detiene */
 const pausa=s=>{if(!s.nt&&/^(q|steal|talk)$/.test(s.v)){s.pv=s.v;s.v='pausa'}return s};
-const safe=s=>{if(!V[s.v])s.v=s.mode==='a'?'q':'board';if(!s.sel){s.sel=st.sel;s.diff=3}if(s.v==='bet')s.v='gate';return pausa(s)};
+const safe=s=>{if(!V[s.v])s.v=s.mode==='a'?'q':'board';if(!s.sel){s.sel=st.sel;s.diff=3}if(s.v==='bet')s.v='gate';
+/* si la app se actualizó, una pregunta guardada pudo cambiar: se revisa y se cambia la que ya no coincide */
+const hay=id=>{const [c,l]=String(id).split('-');return !!BANK[CATS[c]]?.[l]};s.used=(s.used||[]).filter(hay);s.gu=(s.gu||[]).filter(hay);
+if(s.bd?.ids){const d=s.diff??3;s.bd.ids=s.bd.ids.map((id,i)=>{if(hay(id))return id;const c=s.bd.cs[i%5],l=i/5|0,t=d===3?MIX[l]:d,a=BANK[CATS[c]].map((_,k)=>k).filter(k=>DIF[CATS[c]][k]===t);return c+'-'+a[rnd(a.length)]})}
+if(s.f!==undefined&&!FIN[s.f])s.f=FI[0];
+const u=s.cur;if(u){u.hid??=[];u.bad??=[];u.left??=30;
+if(!hay(u.id)){if(s.mode==='b')s.v='board';else{const c=s.sel.find(c=>BANK[CATS[c]]);u.id=c+'-'+rnd(BANK[CATS[c]].length);u.o=null;s.v='turn';u.steal=-1;u.res=''}}
+if(s.mode==='a'&&(!u.o||[...u.o].sort().join('|')!==[...Q(u.id).o].sort().join('|'))){u.o=mix(Q(u.id).o);u.hid=[];u.bad=[]}}
+return pausa(s)};
 const toca=b=>{if(!b||b.disabled||Date.now()-tapAt<350)return;if(A[b.dataset.a](b)!==true)draw()};
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!(b.dataset.a==='buzz'&&e.detail))toca(b)});
 /* los pulsadores cuentan al tocar, no al soltar: gana quien llega primero aunque haya varios dedos a la vez */
 app.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a=buzz]');if(b){e.preventDefault();toca(b)}});
-const oculta=()=>{if(document.hidden&&st.v==='bet'){st.v='gate';draw()}else if(document.hidden&&!st.nt&&/^(q|steal|talk)$/.test(st.v)){clearInterval(tick);pausa(st);draw()}};
+const oculta=()=>{if(document.hidden&&st.v==='home'){names();save()}else if(document.hidden&&st.v==='bet'){st.v='gate';draw()}else if(document.hidden&&!st.nt&&/^(q|steal|talk)$/.test(st.v)){clearInterval(tick);pausa(st);draw()}};
 document.addEventListener('visibilitychange',oculta);
 const g=lee('concurso-ajustes');
 if(g){st.used=g.used||[];st.fu=g.fu||[];Object.assign(st,{sel:Array.isArray(g.sel)?g.sel.filter(i=>CATS[i]):st.sel,diff:g.diff??3,nt:g.nt,pr:g.pr,bt2:g.bt2,mode:g.mode||'a'});if(g.n?.length>1)st.n=g.n}

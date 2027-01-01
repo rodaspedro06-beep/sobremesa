@@ -1,4 +1,4 @@
-import {esc,lee,guarda,beep,vibra,nombres,mix,navidad} from './util.js';
+import {esc,lee,guarda,guardaPartida,viva,pendiente,beep,vibra,nombres,mix,navidad} from './util.js';
 import {RETOS} from './palabras.js';
 
 export function mount(app){
@@ -6,7 +6,7 @@ const SEC=60;
 /* cada reto es una ronda; st.plan guarda el orden de esta partida */
 const NAV=navidad(),PIEZA=NAV?'esfera':'fruto',DEF={n:['Familia tamal','Familia ponche','Familia buñuelo','Familia cohetillo'],t:['Los Quetzales','Los Volcanes','Los Jaguares','Los Barriletes']},base=DEF[NAV?'n':'t'],otra=DEF[NAV?'t':'n'];
 const lista=k=>{const p=RETOS[k].p;return((st.nav??NAV)&&p.n||p.t).split(';')};
-let st={v:'home',teams:base.slice(0,2),pts:[0,0],turn:0,used:[],sel:RETOS.map((_,i)=>i),R:6,ok:[],no:[],left:SEC,w:'',hung:[]},tick,lastTap=0;
+let st={v:'home',teams:base.slice(0,2),pts:[0,0],turn:0,used:[],sel:RETOS.map((_,i)=>i),R:6,ok:[],no:[],left:SEC,w:'',hung:[]},tick,lastTap=0,arm='';
 const g0=lee('arbol-ajustes');if(g0?.teams?.length>1)Object.assign(st,{teams:g0.teams.map(n=>otra.includes(n)?base[otra.indexOf(n)]:n),used:g0.used||[],sel:g0.sel?.length?g0.sel:st.sel,R:g0.R||6});
 /* des: desempate, solo entre los equipos empatados */
 const T=()=>st.des?st.des.eq[st.des.i]:st.turn%st.teams.length,RD=()=>st.des?RONDAS()+st.des.r:Math.floor(st.turn/st.teams.length),RONDAS=()=>st.plan?st.R:4,K=()=>st.plan?st.plan[RD()%st.plan.length]:RD()%4,M=()=>RETOS[K()];
@@ -19,13 +19,14 @@ const orden=SPOTS.map((_,i)=>i*13%SPOTS.length);let vistas=st.hung.length;
 const bola=t=>`<img src="img/${PIEZA}${t}.webp" alt="" decoding="sync">`;
 function tree(){const N=SPOTS.length,ini=Math.max(0,st.hung.length-N);const s=`<div class="arbol3d" role="img" aria-label="Árbol con ${st.hung.length} ${PIEZA}s"><img src="img/${NAV?'arbol':'arbol-verde'}.webp" alt="" decoding="sync">${st.hung.slice(-N).map((t,i)=>{const [x,y]=SPOTS[orden[(ini+i)%N]],k=i+ini-vistas;return `<i class="${k>=0?'nueva':''}" style="left:${x*100}%;top:${y*100}%${k>=0?`;animation-delay:${.15+Math.min(k,12)*.12}s`:''}">${bola(t)}</i>`}).join('')}</div>`;vistas=st.hung.length;return s}
 const board=()=>`<div class="lista">${st.teams.map((n,i)=>`<div class="pts ${st.v==='ready'&&i===T()?'on':''}">${bola(i)}<span>${esc(n)}</span><b>${st.pts[i]}</b></div>`).join('')}</div>`;
+const resumen=s=>`${s.des?'Desempate':`Ronda ${Math.floor(s.turn/s.teams.length)+1} de ${s.plan?s.R:4}`}, le toca a <b>${esc(s.teams[s.des?s.des.eq[s.des.i]:s.turn%s.teams.length])}</b>. ${s.teams.map((n,i)=>esc(n)+': '+s.pts[i]).join(', ')}.`;
 const V={
-home:()=>`${tree()}<div><h1>El árbol de la familia</h1><p>Un solo celular. Una persona da pistas y su equipo adivina: cada acierto cuelga ${NAV?'una esfera':'un fruto'}.</p></div>
+home:()=>`${tree()}<div><h1>El árbol de la familia</h1><p>Un solo celular. Una persona da pistas y su equipo adivina: cada acierto cuelga ${NAV?'una esfera':'un fruto'}.</p></div>${pendiente('arbol',resumen,arm)}
 <div class="grupo"><h2>Equipos</h2>${st.teams.map((n,i)=>`<label class="tm">${bola(i)}<input id="team${i}" maxlength="22" value="${esc(n)}" placeholder="Equipo ${i+1}" autocomplete="off" aria-label="Nombre del equipo ${i+1}"></label>`).join('')}
 <div class="nums">${st.teams.length<4?'<button data-a="more">Agregar equipo</button>':''}${st.teams.length>2?'<button data-a="less">Quitar equipo</button>':''}</div></div>
 <div class="grupo"><div><h2>Rondas</h2><p>Cada ronda es un reto distinto, de un minuto por equipo. Unos ${Math.round(st.R*st.teams.length*1.5)} minutos en total.</p></div><div class="nums">${[4,6,8,10].map(i=>`<button data-a="ron" data-i="${i}" aria-pressed="${st.R===i}">${i}</button>`).join('')}</div></div>
 <div class="grupo"><div class="fila"><div><h2>Retos</h2><p>${st.sel.length?`${st.sel.length} de ${RETOS.length} elegidos.`:'Elige al menos uno.'}</p></div><button data-a="todos">${st.sel.length===RETOS.length?'Quitar todos':'Elegir todos'}</button></div><div class="chips">${RETOS.map((r,i)=>`<button data-a="reto" data-i="${i}" aria-pressed="${st.sel.includes(i)}">${r.n}</button>`).join('')}</div></div>
-${lee('arbol')?'<button data-a="resume">Continuar la partida pendiente</button>':''}<button class="go" data-a="begin" ${st.sel.length?'':'disabled'}>Empezar</button>`,
+${arm==='n'?'<div class="nota">Si empiezan otra, se borra la partida pendiente.</div>':''}<button class="go" data-a="begin" ${st.sel.length?'':'disabled'}>${arm==='n'?'Sí, borrar la pendiente y empezar':'Empezar'}</button>`,
 ready:()=>`${tree()}<div class="c"><p>Ronda ${RD()+1}${!st.des?` de ${RONDAS()}`:`, desempate entre ${st.des.eq.map(i=>esc(st.teams[i])).join(' y ')}`}</p><h1>${M().n}</h1><p>${M().d}</p></div>${board()}<button class="go end" data-a="go">Le toca a ${esc(st.teams[T()])}</button><p class="c">Pásale el celular a quien dará las pistas.</p>`,
 play:()=>`<div class="top"><span>${esc(st.teams[T()])}</span><span class="big" id="sec">${Math.ceil(st.left)}</span></div><div id="time" class="t"><i style="width:${st.left/SEC*100}%"></i></div>
 <div class="card llena"><h2>${M().n}</h2><div class="big">${st.w.split('|')[0]}</div>${st.w.includes('|')&&M().r?`<div class="resp"><small>Respuesta, no la leas:</small>${st.w.split('|')[1]}</div>`:st.w.includes('|')?`<ul aria-label="Palabras prohibidas"><li>No puedes decir:</li>${st.w.split('|')[1].split(',').map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>
@@ -36,25 +37,26 @@ sum:()=>{const g=st.pts[T()]-(st.tp??st.pts[T()]-st.ok.length);return `${tree()}
 fin:()=>{const m=Math.max(...st.pts);return `${tree()}<div class="c"><h1>¡Gana ${esc(st.teams[st.pts.indexOf(m)])}!</h1><p>El árbol quedó con ${st.hung.length} ${st.hung.length===1?PIEZA:PIEZA+'s'}. ${NAV?'¡Feliz Navidad!':'¡Bien jugado!'}</p></div>${board()}<button class="go end" data-a="again">Jugar otra vez</button>`}};
 const ajustes=()=>guarda('arbol-ajustes',{teams:st.teams,used:st.used,sel:st.sel,R:st.R});
 let antes='',cambio=0;
-function draw(){app.className=st.v==='home'?'inicio':'v-'+st.v;app.innerHTML=V[st.v]();if(st.v!==antes){scrollTo(0,0);cambio=Date.now()}antes=st.v;if(st.v!=='home'){guarda('arbol',st.v==='fin'?null:st);ajustes()}}
+function draw(){app.className=st.v==='home'?'inicio':'v-'+st.v;app.innerHTML=V[st.v]();if(st.v!==antes){scrollTo(0,0);cambio=Date.now()}antes=st.v;if(st.v!=='home'){guardaPartida('arbol',st.v==='fin'?null:st);ajustes()}}
 function names(){st.teams=st.teams.map((n,i)=>document.getElementById('team'+i)?.value.trim()??n)}
-function run(){clearInterval(tick);let p=performance.now();tick=setInterval(()=>{const n=performance.now(),b=Math.ceil(st.left);st.left-=Math.min(.5,(n-p)/1000);p=n;const c=Math.ceil(st.left);if(c!==b)guarda('arbol',st);
+function run(){clearInterval(tick);let p=performance.now();tick=setInterval(()=>{const n=performance.now(),b=Math.ceil(st.left);st.left-=Math.min(.5,(n-p)/1000);p=n;const c=Math.ceil(st.left);if(c!==b)guardaPartida('arbol',st);
 if(st.left<=0){clearInterval(tick);st.no.push(st.w.split('|')[0]);st.v='sum';[440,330,220].forEach((f,i)=>beep(f,.3,i*.18));vibra(400);lastTap=Date.now()+500;draw();return}
 if(c!==b&&c<=5)beep(880,.08);document.getElementById('sec').textContent=c;document.querySelector('#time i').style.width=st.left/SEC*100+'%'},100)}
 const point=d=>{const t=T();if(d>0){st.pts[t]++;st.hung.push(t)}else if(st.pts[t]>0){st.pts[t]--;st.hung.splice(st.hung.lastIndexOf(t),1)}};
 const A={ron(b){names();st.R=+b.dataset.i},reto(b){names();const i=+b.dataset.i,k=st.sel.indexOf(i);k<0?st.sel.push(i):st.sel.splice(k,1)},todos(){names();st.sel=st.sel.length===RETOS.length?[]:RETOS.map((_,i)=>i)},
 more(){names();st.teams.push(base[st.teams.length])},less(){names();st.teams.pop()},
-begin(){names();st.teams=nombres(st.teams,'Equipo');ajustes();vistas=0;Object.assign(st,{v:'ready',turn:0,des:null,nav:NAV,plan:sorteo(),pts:st.teams.map(()=>0),hung:[]})},
+borra(){names();if(arm!=='b'){arm='b';cambio=Date.now();return}arm='';guarda('arbol',null)},
+begin(){names();if(viva('arbol')&&arm!=='n'){arm='n';cambio=Date.now();return}arm='';st.teams=nombres(st.teams,'Equipo');ajustes();vistas=0;Object.assign(st,{v:'ready',turn:0,des:null,nav:NAV,plan:sorteo(),pts:st.teams.map(()=>0),hung:[]})},
 go(){Object.assign(st,{v:'play',ok:[],no:[],left:SEC,tp:st.pts[T()]});next();beep(660);run()},
 hit(){st.ok.push(st.w.split('|')[0]);point(1);vibra(40);beep(784,.12);beep(1175,.2,.09);next()},skip(){st.no.push(st.w.split('|')[0]);beep(260,.1);next()},
 plus(){point(1)},minus(){point(-1)},
 cont(){if(st.des)st.des.i++;else st.turn++;st.v='ready';if(st.des?st.des.i<st.des.eq.length:st.turn<RONDAS()*st.teams.length)return;
 const m=Math.max(...st.pts),eq=st.pts.flatMap((p,i)=>p===m?[i]:[]);if(eq.length>1){st.des={eq,i:0,r:st.des?st.des.r+1:0};return}st.v='fin';[523,659,784,1046].forEach((f,i)=>beep(f,.4,i*.14))},
-again(){st.hung=[];st.nav=undefined;st.plan=null;vistas=0;st.v='home'},resume(){const s=lee('arbol');if(s?.teams){st={...st,...s};vistas=st.hung.length;if(st.v==='play')st.v='pausa'}},sigue(){st.v='play';run()}};
+again(){st.hung=[];st.nav=undefined;st.plan=null;vistas=0;st.v='home'},resume(){const s=lee('arbol'),b=st;arm='';try{if(!s?.v)throw 0;st={...st,...s};vistas=st.hung.length;if(st.v==='play')st.v='pausa';V[st.v]()}catch(e){guarda('arbol',null);st=b;st.v='home';arm='x'}},sigue(){st.v='play';run()}};
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const n=Date.now();if(n<lastTap||n-cambio<350||/^(hit|skip)$/.test(b.dataset.a)&&n-lastTap<350)return;lastTap=n;A[b.dataset.a](b);draw()});
 /* si salen de la app a medio turno, el reloj se detiene y la palabra se oculta */
-const oculta=()=>{if(document.hidden&&st.v==='play'){clearInterval(tick);st.v='pausa';draw()}};
+const oculta=()=>{if(document.hidden&&st.v==='home'){names();ajustes()}if(document.hidden&&st.v==='play'){clearInterval(tick);st.v='pausa';draw()}};
 document.addEventListener('visibilitychange',oculta);
 draw();
-return()=>{document.removeEventListener('visibilitychange',oculta);if(st.v==='home')names();ajustes();if(st.v!=='home'&&st.v!=='fin')guarda('arbol',st);clearInterval(tick)};
+return()=>{document.removeEventListener('visibilitychange',oculta);if(st.v==='home')names();ajustes();if(st.v!=='home'&&st.v!=='fin')guardaPartida('arbol',st);clearInterval(tick)};
 }

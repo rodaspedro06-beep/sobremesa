@@ -1,5 +1,5 @@
 // Sube este número cada vez que publiques cambios: así los celulares reciben la versión nueva
-const VERSION='sobremesa-9';
+const VERSION='sobremesa-10';
 const ARCHIVOS=['./','index.html','app.css','manifest.webmanifest','js/app.js','js/util.js','js/arbol.js','js/duende.js','js/infiltrados.js','js/concurso.js','js/preguntas.js','js/palabras.js','fonts/bagel.woff2','fonts/onest.woff2',
   ...['arbol','duende','duende-oculto','arbol-verde','impostor','impostor-oculto','agente','host','agente-oculto','concurso','trofeo',...[0,1,2,3,4].map(i=>'pulsador'+i),...[0,1,2,3].map(i=>'esfera'+i),...[0,1,2,3].map(i=>'fruto'+i)].map(n=>`img/${n}.webp`),'iconos/icono-192.png','iconos/icono-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(ARCHIVOS.map(u=>new Request(u,{cache:'reload'}))))));
